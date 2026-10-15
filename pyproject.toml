@@ -1,0 +1,93 @@
+[build-system]
+requires = ["setuptools>=68", "wheel", "pybind11>=2.11", "numpy>=1.24"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lcmf"
+version = "0.1.0"
+description = "Multimodal LiDAR + camera + 3D-map fusion pipeline with automated map-change detection"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "LidarCameraMapFusion contributors" }]
+keywords = ["lidar", "camera", "sensor-fusion", "autonomous-driving", "parquet", "duckdb"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "numpy>=1.24,<3",
+  "pyarrow>=14",
+  "duckdb>=0.10",
+  "matplotlib>=3.7",
+  "opencv-python-headless>=4.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pytest-cov>=4", "ruff>=0.4", "pybind11>=2.11"]
+native = ["pybind11>=2.11"]
+o3d = ["open3d>=0.17"]
+ray = ["ray>=2.9"]
+
+[project.scripts]
+lcmf = "lcmf.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# ---------------------------------------------------------------------------
+# ruff
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RET", "PTH", "NPY"]
+ignore = [
+  "E501",   # line length is handled by the formatter
+  "B008",   # function call in default argument (numpy-style APIs)
+  "SIM108", # ternaries are not always clearer
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402", "B011", "SIM117"]
+"scripts/*" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["lcmf"]
+
+# ---------------------------------------------------------------------------
+# pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "slow: end-to-end tests that generate or process real data",
+  "native: tests that require the optional C++ extension",
+]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+# ---------------------------------------------------------------------------
+# coverage
+# ---------------------------------------------------------------------------
+[tool.coverage.run]
+source = ["src/lcmf"]
+branch = true
+omit = ["src/lcmf/readers/nuscenes_reader.py"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_lines = [
+  "pragma: no cover",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+  "if __name__ == .__main__.:",
+]

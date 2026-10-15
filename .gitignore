@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# C++ build artefacts
+*.so
+*.o
+*.dylib
+cpp/build/
+
+# Datasets -- regenerated with `make data` / `make build`, never committed
+data/raw/
+data/processed/
+data/tiny/
+
+# Ray
+/tmp/ray/
+ray_results/
+
+# OS
+.DS_Store
