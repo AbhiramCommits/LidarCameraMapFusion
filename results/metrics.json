@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-15T05:24:17",
+  "generated_at": "2026-10-15T05:25:58",
   "config": {
     "voxel_size": 0.2,
     "ground_method": "ransac",
@@ -851,7 +851,20 @@
       ]
     }
   },
-  "tests": null,
+  "tests": {
+    "tests_passed": 177,
+    "tests_skipped": 1,
+    "tests_total": 178,
+    "coverage_percent": 85.37,
+    "lines_covered": 2583,
+    "lines_total": 2908,
+    "branches_covered": 538,
+    "branches_total": 748,
+    "skipped_reason": "open3d wheel not installed (test_voxel_downsample_matches_open3d_within_two_percent)",
+    "command": "make test  ->  python -m pytest -q --cov=src/lcmf --cov-report=term-missing",
+    "source": "results/step6_make_test.txt",
+    "ruff": "python -m ruff check . -> All checks passed!"
+  },
   "environment": {
     "python": "3.11.14",
     "platform": "macOS-27.0.1-arm64-arm-64bit",
@@ -859,21 +872,5 @@
     "cpu_count": 8,
     "numpy": "2.4.6"
   },
-  "qa_images": {
-    "overlay": [
-      "results/qa/overlay_CAM_FRONT_f000.png",
-      "results/qa/overlay_CAM_FRONT_f010.png",
-      "results/qa/overlay_CAM_FRONT_f019.png"
-    ],
-    "bev": [
-      "results/qa/bev_f000.png",
-      "results/qa/bev_f010.png",
-      "results/qa/bev_f019.png"
-    ],
-    "sheets": [
-      "results/qa/contact_sheet_overlays.png",
-      "results/qa/contact_sheet_bev.png"
-    ],
-    "segment": "seg_0001"
-  }
+  "qa_images": {}
 }

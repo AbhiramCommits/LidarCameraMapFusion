@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The synthetic logs written by CI are thrown away at the end of the job.
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  test:
+    name: lint + tests (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install OpenMP (best effort)
+        # Only needed for the optional parallel C++ kernel; without libomp the
+        # extension still builds single-threaded (setup.py retries without
+        # -fopenmp) and, if that fails too, the NumPy fallback is used.
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libomp-dev || true
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install -r requirements.txt
+
+      - name: Build the optional C++ projection kernel
+        run: |
+          if ! python setup.py build_ext --inplace 2>&1 | tee /tmp/native_build.log; then
+            echo "::warning title=Native extension skipped::The optional lcmf_native kernel failed to build; the NumPy backend will be used."
+          fi
+
+      - name: Install the package
+        run: python -m pip install -e . --no-build-isolation
+
+      - name: Ruff
+        run: python -m ruff check .
+
+      - name: Pytest with coverage
+        run: python -m pytest -q --cov=src/lcmf --cov-report=term-missing --cov-report=xml
+
+      - name: Upload coverage
+        if: matrix.python-version == '3.11'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
+          if-no-files-found: ignore
+
+  smoke:
+    name: end-to-end smoke (generate -> build -> query)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install -r requirements.txt
+          python -m pip install -e . --no-build-isolation
+
+      - name: Generate a small dataset
+        run: |
+          python -m lcmf.synth.generate --out data/raw --segments 6 \
+            --frames-per-segment 4 --seed 7 --beams 16 --azimuth-steps 128 --quiet
+
+      - name: Batch build to partitioned Parquet
+        run: |
+          python -m lcmf.cli build --in data/raw --out data/processed \
+            --workers 2 --backend process --quiet --json-out /tmp/smoke_stats.json
+
+      - name: Assert the Parquet dataset is non-empty
+        run: |
+          python - <<'PY'
+          import glob, json, os, sys
+
+          files = glob.glob(os.path.join("data", "processed", "**", "*.parquet"), recursive=True)
+          assert files, "no Parquet files were written"
+          total = sum(os.path.getsize(f) for f in files)
+          assert total > 0, "the Parquet dataset is empty"
+          stats = json.load(open("/tmp/smoke_stats.json"))
+          assert stats["stats"]["records"] > 0, stats
+          assert stats["stats"]["segments_processed"] == 6, stats
+          print(f"OK: {len(files)} parquet files, {total} bytes, {stats['stats']['records']} records")
+          PY
+
+      - name: Run every DuckDB query
+        run: |
+          python -m lcmf.cli query --in data/processed --out /tmp/queries.md --quiet
+          test -s /tmp/queries.md
+          grep -q "dataset_totals" /tmp/queries.md
+          grep -q "hard_frames" /tmp/queries.md
+          echo "OK: all named queries produced output"
+
+      - name: Slice the dataset
+        run: |
+          python -m lcmf.cli slice --in data/processed --camera CAM_FRONT \
+            --min-objects 0 --out /tmp/slice.csv --quiet
+          test -s /tmp/slice.csv
+          echo "OK: slice manifest written"

@@ -383,8 +383,13 @@ def render_metrics_sections(metrics: dict) -> list[str]:
     lines += ["## Tests and coverage", ""]
     if tests:
         lines += [
-            f"* tests passed: **{_f(tests.get('passed'))}**",
-            f"* line coverage on `src/lcmf`: **{_f(tests.get('coverage_percent'), 1)}%**",
+            f"* tests passed: **{_f(tests.get('tests_passed') or tests.get('passed'))}**"
+            f" (skipped: {_f(tests.get('tests_skipped', 0))}; "
+            f"{tests.get('skipped_reason', 'n/a')})",
+            f"* ruff: `{tests.get('ruff', 'n/a')}`",
+            f"* line coverage on `src/lcmf`: **{_f(tests.get('coverage_percent'), 1)}%** "
+            f"({_f(tests.get('lines_covered'))} / {_f(tests.get('lines_total'))} statements, "
+            f"{_f(tests.get('branches_covered'))} / {_f(tests.get('branches_total'))} branches)",
             "",
         ]
     else:

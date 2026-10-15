@@ -127,4 +127,6 @@ Backend: `lcmf_native (single-threaded, OpenMP not available)`
 
 ## Tests and coverage
 
-_Not recorded in this run._
+* tests passed: **177** (skipped: 1; open3d wheel not installed (test_voxel_downsample_matches_open3d_within_two_percent))
+* ruff: `python -m ruff check . -> All checks passed!`
+* line coverage on `src/lcmf`: **85.4%** (2,583 / 2,908 statements, 538 / 748 branches)

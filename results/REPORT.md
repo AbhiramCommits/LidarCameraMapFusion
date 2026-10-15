@@ -1,6 +1,6 @@
 # LidarCameraMapFusion -- evaluation report
 
-Generated 2026-10-15T05:24:17 on macOS-27.0.1-arm64-arm-64bit (arm64, 8 CPUs, Python 3.11.14, NumPy 2.4.6).
+Generated 2026-10-15T05:25:58 on macOS-27.0.1-arm64-arm-64bit (arm64, 8 CPUs, Python 3.11.14, NumPy 2.4.6).
 
 Every number below was produced by running the pipeline on generated data; the JSON this report is rendered from is `results/metrics.json`.
 
@@ -133,7 +133,9 @@ Backend: `lcmf_native (single-threaded, OpenMP not available)`
 
 ## Tests and coverage
 
-_Not recorded in this run._
+* tests passed: **177** (skipped: 1; open3d wheel not installed (test_voxel_downsample_matches_open3d_within_two_percent))
+* ruff: `python -m ruff check . -> All checks passed!`
+* line coverage on `src/lcmf`: **85.4%** (2,583 / 2,908 statements, 538 / 748 branches)
 
 ## Limitations
 
