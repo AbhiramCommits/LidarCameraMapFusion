@@ -1,5 +1,7 @@
 ## Dataset scale and end-to-end throughput
 
+*Source: `results/step4_build_full.json` (full run), `results/step4_build_serial40.json` and `results/step4_build_process40.json` (subset comparison), `results/generation_stats.json` (log generation).*
+
 * segments: **1,200**
 * frames: **24,000**
 * (frame, camera) records: **72,000**
@@ -32,6 +34,8 @@ Measured speedup: **3.2x** vs serial on the same subset (parallel efficiency 40%
 * Parquet / raw ratio: **1.16%** (the Parquet dataset holds derived per-object features and calibration, not the raw cloud)
 
 ## Projection accuracy (projected GT corners vs projected LiDAR hull)
+
+*Source: `results/metrics.json` -> `projection_iou`.*
 
 IoU between the 2D box built from the projected annotated corners and the 2D hull of the projected LiDAR returns that landed on the object.
 
@@ -74,6 +78,8 @@ Per category:
 
 ## Map-vs-sensor discrepancy detector
 
+*Source: `results/metrics.json` -> `discrepancy`; curve image `results/pr_curve.png`. Ground truth: `data/raw/seg_*/discrepancy_gt.json` (regenerate with `make data`).*
+
 * frames evaluated: **24,000** (5,670 positive, 18,330 negative, positive rate 0.2362); GT from the injected ground truths.
 * operating threshold: **0.513** (requested 0.5); best-F1 threshold **0.513** at F1 0.8963
 * precision **0.9182**, recall **0.8753**, F1 **0.8963**
@@ -107,6 +113,8 @@ Threshold sweep (every 4th row of the 40-point PR curve):
 
 ## Preprocessing effect
 
+*Source: `results/metrics.json` -> `preprocessing`.*
+
 * measured on **48 frames** from 12 segments (4 frames each), sampling **428,861 static returns**
 * ego-motion correction applied per static point: mean **0.6117 m**, p95 **1.2815 m**, max **2.0975 m** -- this is the sweep distortion (``v * t_offset`` over the 0.1 s revolution) that the stage removes
 * local static-structure thickness: before **1.5259 m**, after **1.5564 m** (change **2%**)
@@ -116,17 +124,21 @@ The thickness figure is expected to be almost unchanged on this dataset: the dis
 
 ## NumPy vs C++ projection kernel
 
+*Source: `results/bench_projection.json` and `results/bench_projection.md`.*
+
 Backend: `lcmf_native (single-threaded, OpenMP not available)`
 
 | num_points | numpy_s | numpy_pts_per_s | native_s | native_pts_per_s | speedup | parity_ok | max_abs_diff |
 |---|---|---|---|---|---|---|---|
-| 100,000 | 0.0042 | 23,623,907.4 | 0.0021 | 48,030,739.7 | 2.033 | 1 | 0 |
-| 1,000,000 | 0.0523 | 19,108,036.8 | 0.0237 | 42,238,648.4 | 2.211 | 1 | 0 |
-| 10,000,000 | 0.7044 | 14,196,519.6 | 0.2654 | 37,673,723 | 2.654 | 1 | 0 |
+| 100,000 | 0.0023 | 44,228,217.6 | 0.0012 | 83,682,008.4 | 1.892 | 1 | 0 |
+| 1,000,000 | 0.0281 | 35,623,953.5 | 0.0133 | 75,380,672.4 | 2.116 | 1 | 0 |
+| 10,000,000 | 0.2931 | 34,113,509.3 | 0.136 | 73,515,897.8 | 2.155 | 1 | 0 |
 
 
 ## Tests and coverage
 
-* tests passed: **177** (skipped: 1; open3d wheel not installed (test_voxel_downsample_matches_open3d_within_two_percent))
+*Source: `results/tests_summary.json` (raw pytest output in `results/step6_make_test.txt`).*
+
+* tests passed: **178** (skipped: 1; open3d wheel not installed (test_voxel_downsample_matches_open3d_within_two_percent))
 * ruff: `python -m ruff check . -> All checks passed!`
-* line coverage on `src/lcmf`: **85.4%** (2,583 / 2,908 statements, 538 / 748 branches)
+* line coverage on `src/lcmf`: **85.3%** (2,592 / 2,919 statements, 540 / 752 branches)

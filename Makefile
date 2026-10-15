@@ -25,6 +25,10 @@ AZIMUTH     ?= 512
 RAW         ?= data/raw
 PROCESSED   ?= data/processed
 QA_SEGMENT  ?= $(shell ls -d $(RAW)/seg_* 2>/dev/null | head -1)
+OUT         ?= results
+QA_OUT      ?= results/qa
+LIMIT       ?=
+LIMIT_ARG   := $(if $(LIMIT),--limit $(LIMIT),)
 
 .PHONY: all install lint lint-fix test test-fast data data-small build build-small eval qa bench clean help
 
@@ -61,19 +65,24 @@ data-small:
 	$(PY) -m lcmf.synth.generate --out $(RAW) --segments 12 --frames-per-segment 8 \
 		--seed $(SEED) --azimuth-steps 256 --quiet
 
+# `build` always starts from an empty output directory: the writer appends files,
+# so re-running against a populated directory would duplicate every row.
 build:
 	@mkdir -p results
+	rm -rf $(PROCESSED)
 	$(PY) -m lcmf.cli build --in $(RAW) --out $(PROCESSED) --workers $(WORKERS) \
-		--backend process --flush-every 40 --json-out results/make_build.json --quiet
+		--backend process --flush-every 40 $(LIMIT_ARG) \
+		--json-out results/make_build.json --quiet
 
 build-small:
+	rm -rf $(PROCESSED)
 	$(PY) -m lcmf.cli build --in $(RAW) --out $(PROCESSED) --workers 4 --backend process --quiet
 
 eval:
-	$(PY) scripts/run_evaluation.py --raw $(RAW) --processed $(PROCESSED) --out results
+	$(PY) scripts/run_evaluation.py --raw $(RAW) --processed $(PROCESSED) --out $(OUT)
 
 qa:
-	$(PY) -m lcmf.cli qa --segment $(QA_SEGMENT) --frames 0,5,10 --out results/qa
+	$(PY) -m lcmf.cli qa --segment $(QA_SEGMENT) --frames 0,5,10 --out $(QA_OUT)
 
 bench:
 	$(PY) scripts/bench_projection.py --out-dir results

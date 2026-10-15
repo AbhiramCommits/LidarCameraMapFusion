@@ -235,6 +235,30 @@ def test_qa_renders_overlays_and_bev(cli_ws, tmp_path, capsys):
         assert os.path.getsize(os.path.join(out, name)) > 1000
 
 
+def test_qa_clamps_frame_indices_beyond_the_segment(cli_ws, tmp_path, capsys):
+    """The tiny fixture has 4 frames; asking for frame 99 must not crash."""
+    out = tmp_path / "qa_clamp"
+    rc = cli_main(
+        [
+            "qa",
+            "--segment",
+            cli_ws["segment"],
+            "--frames",
+            "0,99",
+            "--cameras",
+            "CAM_FRONT",
+            "--out",
+            str(out),
+            "--quiet",
+        ]
+    )
+    capsys.readouterr()
+    assert rc == 0
+    files = os.listdir(out)
+    assert any(f.startswith("overlay_CAM_FRONT_f000") for f in files)
+    assert not any("f099" in f for f in files)
+
+
 def test_qa_honours_no_sheets(cli_ws, tmp_path, capsys):
     out = tmp_path / "qa_nosheets"
     cli_main(

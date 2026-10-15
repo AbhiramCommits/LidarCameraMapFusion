@@ -339,6 +339,26 @@ def render_segment_frames(
 
     cfg = cfg or FusionConfig()
     cameras = list(cameras or cfg.cameras)
+
+    # Clamp the requested frames to the segment: asking for frame 10 of a
+    # 4-frame segment should render what exists rather than crash.
+    from .readers.synth_reader import SynthLogReader
+
+    segment_path = os.path.abspath(segment_path)
+    reader = SynthLogReader(os.path.dirname(segment_path))
+    segment = reader.read_segment(os.path.basename(segment_path))
+    n_frames = len(segment.frames)
+    requested = list(frame_indices)
+    frame_indices = [f for f in requested if 0 <= f < n_frames]
+    if not frame_indices:
+        frame_indices = [0]
+    if verbose and frame_indices != requested:
+        print(
+            f"  note: segment {segment.segment_id} has {n_frames} frames; "
+            f"clamped {requested} -> {frame_indices}",
+            flush=True,
+        )
+
     os.makedirs(out_dir, exist_ok=True)
     written: dict[str, list[str]] = {"overlay": [], "bev": [], "sheets": []}
     overlay_imgs: list[np.ndarray] = []

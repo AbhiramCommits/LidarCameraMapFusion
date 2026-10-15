@@ -185,7 +185,10 @@ def render_metrics_sections(metrics: dict) -> list[str]:
     full = next((r for r in runs if r.get("segments") == 1200), None) or (
         runs[-1] if runs else None
     )
-    lines += ["## Dataset scale and end-to-end throughput", ""]
+    lines += ["## Dataset scale and end-to-end throughput", "",
+              "*Source: `results/step4_build_full.json` (full run), `results/step4_build_serial40.json` "
+              "and `results/step4_build_process40.json` (subset comparison), "
+              "`results/generation_stats.json` (log generation).*", ""]
     if full:
         lines += [
             f"* segments: **{_f(full['segments'])}**",
@@ -243,6 +246,7 @@ def render_metrics_sections(metrics: dict) -> list[str]:
 
     # -- projection accuracy ----------------------------------------------
     lines += ["## Projection accuracy (projected GT corners vs projected LiDAR hull)", "",
+              "*Source: `results/metrics.json` -> `projection_iou`.*", "",
               "IoU between the 2D box built from the projected annotated corners and the 2D hull of "
               "the projected LiDAR returns that landed on the object.", ""]
     proj = metrics.get("projection_iou", {})
@@ -294,7 +298,9 @@ def render_metrics_sections(metrics: dict) -> list[str]:
 
     # -- discrepancy -------------------------------------------------------
     disc = metrics.get("discrepancy", {})
-    lines += ["## Map-vs-sensor discrepancy detector", ""]
+    lines += ["## Map-vs-sensor discrepancy detector", "",
+              "*Source: `results/metrics.json` -> `discrepancy`; curve image `results/pr_curve.png`. "
+              "Ground truth: `data/raw/seg_*/discrepancy_gt.json` (regenerate with `make data`).*", ""]
     if disc.get("operating_point"):
         op = disc["operating_point"]
         cm = disc["confusion_matrix"]
@@ -321,7 +327,8 @@ def render_metrics_sections(metrics: dict) -> list[str]:
 
     # -- preprocessing -----------------------------------------------------
     pre = metrics.get("preprocessing", {})
-    lines += ["## Preprocessing effect", ""]
+    lines += ["## Preprocessing effect", "",
+              "*Source: `results/metrics.json` -> `preprocessing`.*", ""]
     lines += [
         f"* measured on **{_f(pre.get('sample_frames'))} frames** from "
         f"{_f(pre.get('sample_segments'))} segments ({_f(pre.get('frames_per_segment'))} frames each), "
@@ -349,7 +356,8 @@ def render_metrics_sections(metrics: dict) -> list[str]:
 
     # -- native ------------------------------------------------------------
     nat = metrics.get("native", {})
-    lines += ["## NumPy vs C++ projection kernel", ""]
+    lines += ["## NumPy vs C++ projection kernel", "",
+              "*Source: `results/bench_projection.json` and `results/bench_projection.md`.*", ""]
     info = nat.get("info", {})
     if not info.get("available"):
         lines += [
@@ -380,7 +388,8 @@ def render_metrics_sections(metrics: dict) -> list[str]:
 
     # -- tests -------------------------------------------------------------
     tests = metrics.get("tests")
-    lines += ["## Tests and coverage", ""]
+    lines += ["## Tests and coverage", "",
+              "*Source: `results/tests_summary.json` (raw pytest output in `results/step6_make_test.txt`).*", ""]
     if tests:
         lines += [
             f"* tests passed: **{_f(tests.get('tests_passed') or tests.get('passed'))}**"
