@@ -48,6 +48,13 @@ SWEEP_PERIOD = 0.1  # one LiDAR revolution = 100 ms
 HZ = 10.0
 DT = 1.0 / HZ
 
+#: Lateral displacement applied to the whole lane group when a
+#: ``geometry_mismatch`` is injected.  It is chosen so that the *nearest* lane
+#: ends up 1.8 m from the ego: the lanes sit at -3.5/0/+3.5 m, so a shift of
+#: ``d`` leaves the closest centreline at ``min(|d|, |d-3.5|)`` metres.  Values
+#: above 2.5 m would merely walk the neighbouring lane back on top of the ego.
+GEOMETRY_SHIFT_M = 1.8
+
 CAMERA_CHANNELS = ("CAM_FRONT", "CAM_FRONT_LEFT", "CAM_FRONT_RIGHT")
 
 #: nuScenes-style camera calibration: 1600x900, fx == fy ~= 1266 px.
@@ -92,6 +99,10 @@ class GenConfig:
     point_noise_sigma: float = 0.015
     inject_prob: float = 0.25
     gt_visible_range: float = 45.0
+    #: Must match ``FusionConfig.geometry_offset_threshold_m`` so the injected
+    #: geometry-mismatch ground truth is expressed on the detector's scale.
+    geometry_offset_threshold_m: float = 1.0
+    geometry_consecutive_frames: int = 3
     ignore_existing: bool = False
 
 
@@ -722,9 +733,13 @@ def choose_injections(rng: np.random.Generator, s_end: float, prob: float) -> li
         return []
     kind = str(rng.choice(["construction_obstacle", "missing_lane", "geometry_mismatch"]))
     if kind == "geometry_mismatch":
-        # A shift window that covers only part of the drive.
-        s_center = float(rng.uniform(0.15, 0.85) * s_end)
-        half = float(rng.uniform(6.0, 12.0))
+        # A laterally shifted stretch of map that the ego drives through.  The
+        # window scales with the drive so that the shift saturates over several
+        # frames rather than only tiptoeing past the threshold.
+        s_center = float(rng.uniform(0.35, 0.65) * s_end)
+        half = float(rng.uniform(0.30, 0.50) * s_end)
+        ramp = float(min(6.0, max(1.5, 0.25 * half)))
+        return [Injection(kind=kind, s_center=s_center, half_window=half, ramp=ramp)]
     elif kind == "missing_lane":
         s_center = float(rng.uniform(0.2, 0.8) * s_end)
         half = 25.0
@@ -750,7 +765,7 @@ def apply_injection(
 
     if inj.kind == "geometry_mismatch":
         s_lane = np.arange(-100.0, s_end + 100.0 + 1e-6, 2.0)
-        shift = 3.0 * inj.shift_profile(s_lane)
+        shift = GEOMETRY_SHIFT_M * inj.shift_profile(s_lane)
         for lane in map_data["lanes"]:
             for key in ("centerline", "left_boundary", "right_boundary"):
                 arr = np.asarray(lane[key], dtype=np.float64)
@@ -760,26 +775,38 @@ def apply_injection(
 
     if inj.kind == "missing_lane":
         # Delete the outer +3.5 m lane over the window and put a barrier there.
+        # The lane must be *split* rather than have a hole punched in it: a
+        # polyline with an interior gap would be closed up by a straight chord
+        # that sweeps across the whole road.
         s_lane = np.arange(-100.0, s_end + 100.0 + 1e-6, 2.0)
         keep = []
         for lane in map_data["lanes"]:
-            if lane["lane_offset"] > 0:
-                arr = np.asarray(lane["centerline"], dtype=np.float64)
-                in_win = np.abs(s_lane - inj.s_center) <= inj.half_window
-                trimmed = []
-                for i, (pt, inside) in enumerate(zip(arr, in_win, strict=True)):
-                    if inside:
-                        continue
-                    trimmed.append(pt)
-                if len(trimmed) >= 2:
-                    lane = dict(lane)
-                    arr_new = np.array(trimmed)
-                    lane["centerline"] = arr_new.tolist()
-                    # Boundaries are trimmed with the same mask for consistency.
-                    for key in ("left_boundary", "right_boundary"):
-                        b = np.asarray(lane[key], dtype=np.float64)
-                        lane[key] = b[~in_win].tolist()
-            keep.append(lane)
+            if lane["lane_offset"] <= 0:
+                keep.append(lane)
+                continue
+            in_win = np.abs(s_lane - inj.s_center) <= inj.half_window
+            runs: list[list[int]] = []
+            current: list[int] = []
+            for i, inside in enumerate(in_win):
+                if inside:
+                    if current:
+                        runs.append(current)
+                        current = []
+                else:
+                    current.append(i)
+            if current:
+                runs.append(current)
+            for part, run in enumerate(runs):
+                if len(run) < 3:
+                    continue
+                idx = np.asarray(run)
+                new_lane = dict(lane)
+                new_lane["lane_id"] = f"{lane['lane_id']}_part{part}"
+                new_lane["centerline"] = np.asarray(lane["centerline"])[idx].tolist()
+                for key in ("left_boundary", "right_boundary"):
+                    if lane.get(key):
+                        new_lane[key] = np.asarray(lane[key])[idx].tolist()
+                keep.append(new_lane)
         map_data["lanes"] = keep
 
         s0 = inj.s_center - inj.half_window
@@ -840,13 +867,38 @@ def compute_discrepancy_gt(
     metres of the ego, or an ego position inside a laterally shifted map window.
     """
     frames = []
+    cfg_geometry_threshold = float(getattr(cfg, "geometry_offset_threshold_m", 1.0))
+    cfg_geometry_run = int(getattr(cfg, "geometry_consecutive_frames", 3))
+
+    # Rule (c) is defined over *consecutive* frames, so the injected-profile ground
+    # truth is computed run-wise: a frame is labelled only when it sits inside a
+    # stretch at least ``geometry_consecutive_frames`` long during which the lane
+    # group was actually displaced by more than the tolerance.
+    applied = np.zeros(n_frames, dtype=np.float64)
+    for k in range(n_frames):
+        s_ego = float(traj.s[k])
+        for inj in injections:
+            if inj.kind == "geometry_mismatch":
+                applied[k] = max(
+                    applied[k],
+                    GEOMETRY_SHIFT_M * float(inj.shift_profile(np.array([s_ego]))[0]),
+                )
+    above = applied > cfg_geometry_threshold
+    geometry_flagged = np.zeros(n_frames, dtype=bool)
+    start = 0
+    for k in range(n_frames + 1):
+        if k == n_frames or not above[k]:
+            if k - start >= cfg_geometry_run and k > start:
+                geometry_flagged[start:k] = True
+            start = k + 1
+
     for k in range(n_frames):
         s_ego = float(traj.s[k])
         ego_xy = traj.pos[k, :2]
         types: list[str] = []
         for inj in injections:
             if inj.kind == "geometry_mismatch":
-                if abs(s_ego - inj.s_center) <= inj.half_window:
+                if geometry_flagged[k]:
                     types.append("geometry_mismatch")
             elif inj.kind == "missing_lane":
                 if barrier_xy is not None:

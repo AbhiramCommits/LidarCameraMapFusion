@@ -12,6 +12,7 @@ Subcommands (added across the project's build steps)::
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 import sys
@@ -65,6 +66,12 @@ def fuse_frame(
     pts_voxel = voxel_downsample(pts_raw, cfg.voxel_size)
     pts_ego = ego_motion_compensate(
         pts_voxel, data.ego_poses, frame.timestamp, data.tree, lidar_frame=lidar_name
+    )
+    # The discrepancy detector needs the full angular resolution: point-count
+    # evidence is what distinguishes an obstacle from an empty lane, and voxel
+    # downsampling would throw away ~60% of that evidence at range.
+    pts_ego_full = ego_motion_compensate(
+        pts_raw, data.ego_poses, frame.timestamp, data.tree, lidar_frame=lidar_name
     )
 
     keep_mask = remove_ground(
@@ -142,12 +149,43 @@ def fuse_frame(
     }
 
     if with_map:
-        from .mapping import frame_map_context, load_map, transform_map_to_ego
+        from .mapping import (
+            detect_map_discrepancies,
+            frame_map_context,
+            summarize_discrepancies,
+            transform_map_to_ego,
+        )
 
         log_map = data.map
         map_ego = transform_map_to_ego(log_map, data.tree, frame.timestamp, frame_index=frame_index)
+        # Rule (c) is defined over consecutive frames, so feed it the recent lane
+        # offsets of the preceding frames rather than an empty history.
+        window = max(0, cfg.geometry_consecutive_frames - 1)
+        history = [
+            frame_map_context(data.frames[j], data.tree, log_map, cfg=cfg)["lateral_offset_m"]
+            for j in range(max(0, frame_index - window), frame_index)
+        ]
         ctx = frame_map_context(frame, data.tree, log_map, points_ego=pts_ego, cfg=cfg)
+
+        detector_cfg = copy.deepcopy(cfg)
+        detector_cfg.extra["exclude_boxes"] = boxes_ego
+        detector_cfg.extra["lateral_offset"] = ctx["lateral_offset_m"]
+        detector_cfg.extra["history"] = history
+        records = detect_map_discrepancies(pts_ego_full, map_ego, detector_cfg)
+        flagged, score, dtype = summarize_discrepancies(records, cfg)
+
+        ctx["history_lateral_offsets_m"] = [round(v, 3) for v in history]
         summary["map_context"] = ctx
+        summary["discrepancy"] = {
+            "flag": flagged,
+            "score": round(float(score), 4),
+            "type": dtype,
+            "threshold": cfg.discrepancy_threshold,
+            "records": [
+                {"type": r["type"], "score": round(float(r["score"]), 4), "details": r["details"]}
+                for r in records
+            ],
+        }
         summary["_arrays"]["map_ego"] = map_ego
 
     return summary

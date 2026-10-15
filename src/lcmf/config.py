@@ -43,8 +43,22 @@ class FusionConfig:
     # -- discrepancy detection --------------------------------------------
     # (a) drivable-surface occupancy
     drivable_height_m: float = 0.4
-    drivable_min_points: int = 25
-    drivable_score_ref: int = 200
+    #: A solid obstacle is expected to return about this many points at the
+    #: detector's working range (~20 m).  Scores are the observed cluster size
+    #: divided by it, capped at 1, so the rule is an absolute (not range-scaled)
+    #: point-count test -- range scaling blows up at close range where the
+    #: obstacle simply fills the field of view.
+    drivable_points_ref: float = 60.0
+    drivable_min_points: int = 8
+    drivable_min_extent_m: float = 1.0
+    drivable_cluster_cell_m: float = 2.0
+    drivable_score_cap: float = 1.0
+    #: Annotated boxes are dilated by this much before their points are excluded
+    #: from the static-structure rules: ego-motion compensation shears *moving*
+    #: objects out of their own annotations, so a margin is needed or every
+    #: passing car looks like an unrecorded obstacle.  Too large a margin starts
+    #: swallowing genuine unannotated obstacles next to a car.
+    exclude_margin_m: float = 0.8
     # (b) missing-lane evidence
     structure_height_band: tuple[float, float] = (0.3, 4.0)
     structure_min_points: int = 12
@@ -52,7 +66,7 @@ class FusionConfig:
     structure_corridor_m: float = 6.0
     # (c) geometry mismatch
     geometry_offset_threshold_m: float = 1.0
-    geometry_consecutive_frames: int = 5
+    geometry_consecutive_frames: int = 3
     # decision
     discrepancy_threshold: float = 0.5
 
