@@ -601,9 +601,11 @@ class TransformTree:
                 chain.append(T_parent_child)
             node = came_from
 
-        # chain currently maps src <- dst_side; compose in reverse for dst <- src.
+        # ``chain`` holds T_{n_{i-1} <- n_i} walking dst back to src, with element
+        # 0 being T_{f_{m-1} <- dst}.  The final transform is the product in that
+        # same order: T_{src <- dst} = chain[0] @ chain[1] @ ... @ chain[-1].
         out = np.eye(4, dtype=np.float64)
-        for T in reversed(chain):
+        for T in chain:
             out = out @ T
         return out
 
