@@ -199,10 +199,22 @@ def _strip_internal(summary: dict[str, Any]) -> dict[str, Any]:
 # CLI plumbing
 # ---------------------------------------------------------------------------
 def _add_common(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--voxel-size", type=float, default=None, help="voxel edge length in metres")
-    parser.add_argument("--ground-method", choices=["ransac", "z"], default=None)
-    parser.add_argument("--json-out", default=None, help="also write the summary JSON to this path")
-    parser.add_argument("--quiet", action="store_true")
+    """Add the options every subcommand shares, skipping any it already declares.
+
+    Idempotence matters because some subcommands (``query``, ``slice``) define
+    their own ``--json-out`` with a slightly different meaning.
+    """
+    existing = {opt for action in parser._actions for opt in action.option_strings}
+    common = [
+        (("--voxel-size",), {"type": float, "default": None, "help": "voxel edge length in metres"}),
+        (("--ground-method",), {"choices": ["ransac", "z"], "default": None}),
+        (("--json-out",), {"default": None, "help": "also write the summary JSON to this path"}),
+        (("--quiet",), {"action": "store_true"}),
+    ]
+    for option_strings, kwargs in common:
+        if any(opt in existing for opt in option_strings):
+            continue
+        parser.add_argument(*option_strings, **kwargs)
 
 
 def cmd_fuse_frame(args: argparse.Namespace) -> int:

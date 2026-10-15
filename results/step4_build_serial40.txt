@@ -1,0 +1,57 @@
+{
+  "backend": "serial",
+  "workers": 1,
+  "segments_requested": 40,
+  "segments_processed": 40,
+  "segments_failed": 0,
+  "frames": 800,
+  "records": 2400,
+  "total_lidar_points": 11458925,
+  "wall_time_s": 215.6515,
+  "frames_per_s": 3.71,
+  "records_per_s": 11.129,
+  "points_per_s": 53136.3,
+  "peak_rss_mb": 766.11,
+  "children_peak_rss_mb": 0.0,
+  "output_bytes": 2833290,
+  "parquet_files": 120,
+  "cameras_per_frame": 3,
+  "config": {
+    "voxel_size": 0.2,
+    "ground_method": "ransac",
+    "ground_z_threshold": -1.4,
+    "ground_distance_threshold": 0.15,
+    "ground_ransac_iterations": 120,
+    "min_depth": 1.0,
+    "max_depth": 80.0,
+    "cameras": [
+      "CAM_FRONT",
+      "CAM_FRONT_LEFT",
+      "CAM_FRONT_RIGHT"
+    ],
+    "min_object_points": 1,
+    "map_radius_m": 50.0,
+    "lane_search_radius_m": 12.0,
+    "drivable_height_m": 0.4,
+    "drivable_points_ref": 60.0,
+    "drivable_min_points": 8,
+    "drivable_min_extent_m": 1.0,
+    "drivable_cluster_cell_m": 2.0,
+    "drivable_score_cap": 1.0,
+    "exclude_margin_m": 0.8,
+    "structure_height_band": [
+      0.3,
+      4.0
+    ],
+    "structure_min_points": 12,
+    "structure_min_extent_m": 2.0,
+    "structure_corridor_m": 6.0,
+    "geometry_offset_threshold_m": 1.0,
+    "geometry_consecutive_frames": 3,
+    "discrepancy_threshold": 0.5,
+    "segment_buckets": 64,
+    "points_score_cap": 200,
+    "extra": {}
+  }
+}
+.venv/bin/python -m lcmf.cli build --in data/raw --out /tmp/lcmf_serial40  1   212.58s user 1.75s system 99% cpu 3:36.02 total

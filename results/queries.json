@@ -1,0 +1,533 @@
+{
+  "dataset_totals": [
+    {
+      "num_records": 72000,
+      "num_segments": 1200,
+      "num_cameras": 3,
+      "num_frames": 24000,
+      "num_objects": 537480,
+      "total_lidar_points": 1034622885,
+      "total_voxel_points": 552829632,
+      "total_points_in_frustum": 76271676,
+      "mean_points_in_frustum": 1059.3288333333333,
+      "mean_objects_per_record": 7.465
+    }
+  ],
+  "objects_per_category": [
+    {
+      "category": "vehicle.car",
+      "num_objects": 379920,
+      "mean_lidar_points": 31.33,
+      "median_lidar_points": 9.0,
+      "mean_range_m": 22.94
+    },
+    {
+      "category": "human.pedestrian.adult",
+      "num_objects": 157560,
+      "mean_lidar_points": 11.24,
+      "median_lidar_points": 4.0,
+      "mean_range_m": 18.5
+    }
+  ],
+  "mean_points_by_range_bucket": [
+    {
+      "range_bucket": "0-20 m",
+      "num_objects": 276318,
+      "mean_lidar_points": 45.49,
+      "median_lidar_points": 31.0,
+      "mean_occlusion_ratio": 0.0407
+    },
+    {
+      "range_bucket": "20-40 m",
+      "num_objects": 190284,
+      "mean_lidar_points": 5.25,
+      "median_lidar_points": 3.0,
+      "mean_occlusion_ratio": 0.0572
+    },
+    {
+      "range_bucket": "40+ m",
+      "num_objects": 70878,
+      "mean_lidar_points": 1.47,
+      "median_lidar_points": 1.0,
+      "mean_occlusion_ratio": 0.0474
+    }
+  ],
+  "visible_fraction": [
+    {
+      "category": "vehicle.car",
+      "num_objects": 379920,
+      "num_visible": 123521,
+      "visible_fraction": 0.3251
+    },
+    {
+      "category": "human.pedestrian.adult",
+      "num_objects": 157560,
+      "num_visible": 38054,
+      "visible_fraction": 0.2415
+    }
+  ],
+  "discrepancy_rate_per_segment": [
+    {
+      "segment_id": "seg_0003",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0019",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0025",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0026",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0031",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 0.9483,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0035",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0074",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0077",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0081",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0090",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0095",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0127",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0133",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0145",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0148",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0158",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0159",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 0.9875,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0162",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0168",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0169",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0171",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0179",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0199",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 0.9975,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0217",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0237",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0244",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0255",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0268",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0276",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    },
+    {
+      "segment_id": "seg_0291",
+      "num_records": 60,
+      "num_flagged": 60,
+      "flag_rate": 1.0,
+      "mean_score": 1.0,
+      "max_score": 1.0
+    }
+  ],
+  "hard_frames": [
+    {
+      "segment_id": "seg_0081",
+      "frame_index": 14,
+      "camera": "CAM_FRONT_RIGHT",
+      "num_points_in_frustum": 0,
+      "num_objects": 11,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_0809",
+      "frame_index": 9,
+      "camera": "CAM_FRONT_LEFT",
+      "num_points_in_frustum": 0,
+      "num_objects": 6,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_0750",
+      "frame_index": 7,
+      "camera": "CAM_FRONT",
+      "num_points_in_frustum": 0,
+      "num_objects": 9,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_0750",
+      "frame_index": 8,
+      "camera": "CAM_FRONT_LEFT",
+      "num_points_in_frustum": 0,
+      "num_objects": 9,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_0400",
+      "frame_index": 12,
+      "camera": "CAM_FRONT_LEFT",
+      "num_points_in_frustum": 0,
+      "num_objects": 5,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_1052",
+      "frame_index": 8,
+      "camera": "CAM_FRONT",
+      "num_points_in_frustum": 0,
+      "num_objects": 8,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_1052",
+      "frame_index": 9,
+      "camera": "CAM_FRONT",
+      "num_points_in_frustum": 0,
+      "num_objects": 8,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_0035",
+      "frame_index": 15,
+      "camera": "CAM_FRONT_RIGHT",
+      "num_points_in_frustum": 0,
+      "num_objects": 4,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_0162",
+      "frame_index": 4,
+      "camera": "CAM_FRONT",
+      "num_points_in_frustum": 0,
+      "num_objects": 3,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_0162",
+      "frame_index": 8,
+      "camera": "CAM_FRONT",
+      "num_points_in_frustum": 0,
+      "num_objects": 3,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_0162",
+      "frame_index": 9,
+      "camera": "CAM_FRONT",
+      "num_points_in_frustum": 0,
+      "num_objects": 3,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_0293",
+      "frame_index": 16,
+      "camera": "CAM_FRONT_RIGHT",
+      "num_points_in_frustum": 0,
+      "num_objects": 12,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_1052",
+      "frame_index": 9,
+      "camera": "CAM_FRONT_LEFT",
+      "num_points_in_frustum": 0,
+      "num_objects": 8,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_0632",
+      "frame_index": 12,
+      "camera": "CAM_FRONT",
+      "num_points_in_frustum": 0,
+      "num_objects": 10,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_0765",
+      "frame_index": 7,
+      "camera": "CAM_FRONT",
+      "num_points_in_frustum": 0,
+      "num_objects": 9,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_0217",
+      "frame_index": 6,
+      "camera": "CAM_FRONT_LEFT",
+      "num_points_in_frustum": 0,
+      "num_objects": 10,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_0217",
+      "frame_index": 11,
+      "camera": "CAM_FRONT_LEFT",
+      "num_points_in_frustum": 0,
+      "num_objects": 10,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_0217",
+      "frame_index": 12,
+      "camera": "CAM_FRONT_LEFT",
+      "num_points_in_frustum": 0,
+      "num_objects": 10,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_0400",
+      "frame_index": 11,
+      "camera": "CAM_FRONT",
+      "num_points_in_frustum": 0,
+      "num_objects": 5,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    },
+    {
+      "segment_id": "seg_0632",
+      "frame_index": 13,
+      "camera": "CAM_FRONT_LEFT",
+      "num_points_in_frustum": 0,
+      "num_objects": 10,
+      "discrepancy_flag": true,
+      "discrepancy_type": "construction_obstacle",
+      "discrepancy_score": 1.0,
+      "difficulty": 100.0
+    }
+  ]
+}

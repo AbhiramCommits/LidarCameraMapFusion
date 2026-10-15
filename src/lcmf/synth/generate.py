@@ -31,6 +31,7 @@ import argparse
 import json
 import math
 import os
+import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -698,8 +699,7 @@ def generate_sweep(
     ez += noise[:, 2]
     inten = np.clip(inten + rng.normal(0.0, 0.03, size=inten.size), 0.0, 1.0)
 
-    out = np.stack([ex, ey, ez, inten, t_off_hit], axis=1).astype(np.float32)
-    return out
+    return np.stack([ex, ey, ez, inten, t_off_hit], axis=1).astype(np.float32)
 
 
 # ---------------------------------------------------------------------------
@@ -740,7 +740,7 @@ def choose_injections(rng: np.random.Generator, s_end: float, prob: float) -> li
         half = float(rng.uniform(0.30, 0.50) * s_end)
         ramp = float(min(6.0, max(1.5, 0.25 * half)))
         return [Injection(kind=kind, s_center=s_center, half_window=half, ramp=ramp)]
-    elif kind == "missing_lane":
+    if kind == "missing_lane":
         s_center = float(rng.uniform(0.2, 0.8) * s_end)
         half = 25.0
     else:
@@ -907,11 +907,10 @@ def compute_discrepancy_gt(
                     )
                     if dist <= cfg.gt_visible_range:
                         types.append("missing_lane")
-            elif inj.kind == "construction_obstacle":
-                if construction_center is not None:
-                    dist = float(np.linalg.norm(ego_xy - construction_center[:2]))
-                    if dist <= cfg.gt_visible_range:
-                        types.append("construction_obstacle")
+            elif inj.kind == "construction_obstacle" and construction_center is not None:
+                dist = float(np.linalg.norm(ego_xy - construction_center[:2]))
+                if dist <= cfg.gt_visible_range:
+                    types.append("construction_obstacle")
         frames.append(
             {
                 "frame_index": k,
@@ -1195,6 +1194,7 @@ def main(argv: list[str] | None = None) -> int:
     global _VERBOSE
     args = build_parser().parse_args(argv)
     _VERBOSE = not args.quiet
+    t_start = time.perf_counter()
 
     cfg = GenConfig(
         out_dir=args.out,
@@ -1250,6 +1250,10 @@ def main(argv: list[str] | None = None) -> int:
         "num_segments": len(all_segs),
         "num_frames": total_frames,
         "num_points": total_points,
+        "generation_seconds": round(time.perf_counter() - t_start, 3),
+        "generation_frames_per_s": round(total_frames / max(1e-9, time.perf_counter() - t_start), 3),
+        "generation_points_per_s": round(total_points / max(1e-9, time.perf_counter() - t_start), 1),
+        "workers": workers,
         "config": asdict(cfg),
     }
     _write_json(os.path.join(cfg.out_dir, "index.json"), index)

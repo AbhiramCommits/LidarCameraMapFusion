@@ -34,8 +34,8 @@ about (and tested) in isolation.
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from typing import Iterable, Sequence
 
 import numpy as np
 
@@ -326,7 +326,7 @@ def clip_to_frustum(
     """
     uv, depth = project_to_image(pts_cam, K)
     finite = np.isfinite(uv).all(axis=1)
-    inside = (
+    return (
         finite
         & (depth >= min_depth)
         & (depth <= max_depth)
@@ -335,7 +335,6 @@ def clip_to_frustum(
         & (uv[:, 1] >= 0.0)
         & (uv[:, 1] < float(height))
     )
-    return inside
 
 
 # ---------------------------------------------------------------------------
@@ -512,7 +511,7 @@ class TransformTree:
         calibrations: dict[str, np.ndarray],
         ego_times: Sequence[float],
         ego_transforms: Sequence[np.ndarray],
-    ) -> "TransformTree":
+    ) -> TransformTree:
         """Build a tree from sensor calibrations plus an ego pose series.
 
         ``calibrations`` maps a sensor frame name to its ``sensor -> ego``

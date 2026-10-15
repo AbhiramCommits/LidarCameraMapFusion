@@ -29,8 +29,9 @@ from __future__ import annotations
 
 import os
 from collections import deque
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, NamedTuple, Sequence
+from typing import Any, NamedTuple
 
 import numpy as np
 
@@ -49,6 +50,7 @@ __all__ = [
     "points_in_polygon",
     "polygon_distance",
     "min_distance_to_lanes",
+    "exclude_annotated_mask",
     "frame_map_context",
     "detect_map_discrepancies",
     "summarize_discrepancies",
@@ -80,7 +82,7 @@ class MapArrays:
     def n_lanes(self) -> int:
         return len(self.lanes)
 
-    def copy_with(self, **kwargs) -> "MapArrays":
+    def copy_with(self, **kwargs) -> MapArrays:
         data = {
             "segment_id": self.segment_id,
             "lane_ids": list(self.lane_ids),
@@ -506,7 +508,7 @@ def min_distance_to_lanes(
     return refined
 
 
-def _exclude_mask(
+def exclude_annotated_mask(
     pts_ego: np.ndarray, boxes: Sequence[Any] | None, margin: float = 1.2
 ) -> np.ndarray:
     """Mask of points claimed by annotated (dynamic) objects.
@@ -690,7 +692,7 @@ def detect_map_discrepancies(
     if pts.shape[0] == 0:  # pragma: no cover - degenerate empty frame
         return []
 
-    exclude = _exclude_mask(pts, cfg.extra.get("exclude_boxes"), cfg.exclude_margin_m)
+    exclude = exclude_annotated_mask(pts, cfg.extra.get("exclude_boxes"), cfg.exclude_margin_m)
     records: list[dict[str, Any]] = []
 
     lane_polys = lane_polygons(map_ego)

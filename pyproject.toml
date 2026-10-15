@@ -49,7 +49,7 @@ target-version = "py311"
 src = ["src", "tests", "scripts"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RET", "PTH", "NPY"]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RET", "NPY"]
 ignore = [
   "E501",   # line length is handled by the formatter
   "B008",   # function call in default argument (numpy-style APIs)

@@ -1,0 +1,11 @@
+{
+  "command": "python -m lcmf.synth.generate --out data/raw --segments 1200 --frames-per-segment 20 --seed 7 --azimuth-steps 512 --quiet",
+  "source_log": "results/step4_generate_1200.txt",
+  "segments": 1200,
+  "frames": 24000,
+  "points": 344874295,
+  "wall_time_s": 133.62,
+  "frames_per_s": 179.614,
+  "points_per_s": 2581008.0,
+  "raw_size_bytes": null
+}

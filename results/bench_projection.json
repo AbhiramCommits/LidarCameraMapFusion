@@ -1,0 +1,61 @@
+{
+  "available": true,
+  "backend_info": {
+    "available": true,
+    "backends": [
+      "numpy",
+      "native"
+    ],
+    "import_error": null,
+    "version": "0.1.0",
+    "description": "lcmf_native (single-threaded, OpenMP not available)"
+  },
+  "parity_tolerance": 1e-09,
+  "repeats": 3,
+  "environment": {
+    "python": "3.11.14",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 8,
+    "numpy": "2.4.6"
+  },
+  "results": [
+    {
+      "num_points": 100000,
+      "numpy_seconds": 0.004233,
+      "numpy_points_per_s": 23623907.4,
+      "native_seconds": 0.002082,
+      "native_points_per_s": 48030739.7,
+      "speedup": 2.033,
+      "parity_ok": true,
+      "max_abs_uv_diff": 0.0,
+      "max_abs_depth_diff": 0.0,
+      "mask_identical": true
+    },
+    {
+      "num_points": 1000000,
+      "numpy_seconds": 0.052334,
+      "numpy_points_per_s": 19108036.8,
+      "native_seconds": 0.023675,
+      "native_points_per_s": 42238648.4,
+      "speedup": 2.211,
+      "parity_ok": true,
+      "max_abs_uv_diff": 0.0,
+      "max_abs_depth_diff": 0.0,
+      "mask_identical": true
+    },
+    {
+      "num_points": 10000000,
+      "numpy_seconds": 0.704398,
+      "numpy_points_per_s": 14196519.6,
+      "native_seconds": 0.265437,
+      "native_points_per_s": 37673723.0,
+      "speedup": 2.654,
+      "parity_ok": true,
+      "max_abs_uv_diff": 0.0,
+      "max_abs_depth_diff": 0.0,
+      "mask_identical": true
+    }
+  ]
+}

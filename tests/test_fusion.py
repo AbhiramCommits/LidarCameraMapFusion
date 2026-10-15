@@ -210,7 +210,7 @@ def test_projected_box_corners_iou_with_points_derived_hull():
     # Sample points on every face of the box (a dense, noise-free point cloud).
     surface = _sample_box_surface(box, per_edge=12)
     assoc = associate_points_to_boxes(surface, [box])
-    feats = per_object_features([box], assoc, projector=projector, points_ego=surface)
+    per_object_features([box], assoc, projector=projector, points_ego=surface)
     _, uv, depth = project_box_corners(box, projector)
     bbox_from_corners = corners_to_bbox2d(uv, depth, IMAGE)
 

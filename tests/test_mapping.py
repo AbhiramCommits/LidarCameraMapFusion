@@ -332,7 +332,6 @@ def test_cluster_mask_splits_distant_blobs():
 # Records
 # ---------------------------------------------------------------------------
 def _example_record() -> dict:
-    from lcmf.records import RECORD_SCHEMA_VERSION
 
     return build_record(
         segment_id="seg_0000",

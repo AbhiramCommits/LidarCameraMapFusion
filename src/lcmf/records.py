@@ -13,7 +13,8 @@ whenever a field is added, removed or retyped.
 
 from __future__ import annotations
 
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 import pyarrow as pa
@@ -42,6 +43,10 @@ OBJECT_FIELDS: list[tuple[str, pa.DataType]] = [
     ("nearest_point_range_m", pa.float64()),
     ("visible", pa.bool_()),
     ("bbox2d", pa.list_(pa.float32(), 4)),
+    #: hull of the *projected sweep points* that landed on the object; comparing
+    #: it with ``bbox2d`` (built from the annotated corners) is exactly the
+    #: projection-accuracy metric that scripts/run_evaluation.py reports.
+    ("bbox2d_points", pa.list_(pa.float32(), 4)),
     ("num_points_in_frustum", pa.int32()),
     ("occlusion_ratio", pa.float64()),
     ("center_ego", pa.list_(pa.float32(), 3)),
@@ -157,6 +162,7 @@ def build_record(
                 "nearest_point_range_m": float(obj.get("nearest_point_range_m", 0.0)),
                 "visible": bool(obj.get("visible", False)),
                 "bbox2d": _coerce_bbox2d(obj.get("bbox2d")),
+                "bbox2d_points": _coerce_bbox2d(obj.get("bbox2d_points")),
                 "num_points_in_frustum": int(obj.get("num_points_in_frustum", 0)),
                 "occlusion_ratio": float(obj.get("occlusion_ratio", 0.0)),
                 "center_ego": _coerce_vec(obj.get("center_ego", [0.0, 0.0, 0.0]), 3),

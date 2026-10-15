@@ -11,7 +11,7 @@ is imported lazily so the package works on machines without an Open3D wheel.
 
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 import numpy as np
 
