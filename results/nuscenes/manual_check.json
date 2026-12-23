@@ -1,0 +1,305 @@
+{
+ "method": "Random sample drawn by evaluate_nuscenes.py sample (seed 0, 12 frames per rule, spread over scenes). Each case was judged from the three front images, a bird's-eye view with the map, and the heights of the flagged returns. One model-assisted pass, no second annotator. A flag is correct when something the map does not know about really blocks a mapped lane, or when the mapped lane really is wrong or missing.",
+ "cases": [
+  {
+   "case": 0,
+   "rule": "construction_obstacle",
+   "scene": "scene-0757",
+   "frame": 11,
+   "correct": true,
+   "cause": "construction fence in a mapped lane"
+  },
+  {
+   "case": 1,
+   "rule": "construction_obstacle",
+   "scene": "scene-0655",
+   "frame": 26,
+   "correct": false,
+   "cause": "road surface that rises away from the car"
+  },
+  {
+   "case": 2,
+   "rule": "construction_obstacle",
+   "scene": "scene-1077",
+   "frame": 6,
+   "correct": false,
+   "cause": "tree canopy or structure overhead"
+  },
+  {
+   "case": 3,
+   "rule": "construction_obstacle",
+   "scene": "scene-1094",
+   "frame": 17,
+   "correct": false,
+   "cause": "tree canopy or structure overhead"
+  },
+  {
+   "case": 4,
+   "rule": "construction_obstacle",
+   "scene": "scene-0553",
+   "frame": 18,
+   "correct": false,
+   "cause": "road surface that rises away from the car"
+  },
+  {
+   "case": 5,
+   "rule": "construction_obstacle",
+   "scene": "scene-0061",
+   "frame": 31,
+   "correct": false,
+   "cause": "road surface that rises away from the car"
+  },
+  {
+   "case": 6,
+   "rule": "construction_obstacle",
+   "scene": "scene-0796",
+   "frame": 9,
+   "correct": false,
+   "cause": "road surface that rises away from the car"
+  },
+  {
+   "case": 7,
+   "rule": "construction_obstacle",
+   "scene": "scene-0103",
+   "frame": 29,
+   "correct": false,
+   "cause": "road surface that rises away from the car"
+  },
+  {
+   "case": 8,
+   "rule": "construction_obstacle",
+   "scene": "scene-0916",
+   "frame": 4,
+   "correct": false,
+   "cause": "tree canopy or structure overhead"
+  },
+  {
+   "case": 9,
+   "rule": "construction_obstacle",
+   "scene": "scene-1100",
+   "frame": 34,
+   "correct": false,
+   "cause": "tree canopy or structure overhead"
+  },
+  {
+   "case": 10,
+   "rule": "construction_obstacle",
+   "scene": "scene-0655",
+   "frame": 32,
+   "correct": false,
+   "cause": "tree canopy or structure overhead"
+  },
+  {
+   "case": 11,
+   "rule": "construction_obstacle",
+   "scene": "scene-0553",
+   "frame": 12,
+   "correct": false,
+   "cause": "road surface that rises away from the car"
+  },
+  {
+   "case": 12,
+   "rule": "missing_lane",
+   "scene": "scene-1077",
+   "frame": 35,
+   "correct": false,
+   "cause": "ordinary roadside object, map is right",
+   "seen": "bushes, pole and kerb beside the road"
+  },
+  {
+   "case": 13,
+   "rule": "missing_lane",
+   "scene": "scene-0553",
+   "frame": 6,
+   "correct": false,
+   "cause": "ordinary roadside object, map is right",
+   "seen": "raised traffic island"
+  },
+  {
+   "case": 14,
+   "rule": "missing_lane",
+   "scene": "scene-0757",
+   "frame": 27,
+   "correct": false,
+   "cause": "ordinary roadside object, map is right",
+   "seen": "construction fence outside the road"
+  },
+  {
+   "case": 15,
+   "rule": "missing_lane",
+   "scene": "scene-1100",
+   "frame": 12,
+   "correct": false,
+   "cause": "ordinary roadside object, map is right",
+   "seen": "trees beside the road"
+  },
+  {
+   "case": 16,
+   "rule": "missing_lane",
+   "scene": "scene-0916",
+   "frame": 23,
+   "correct": false,
+   "cause": "ordinary roadside object, map is right",
+   "seen": "building beside the road"
+  },
+  {
+   "case": 17,
+   "rule": "missing_lane",
+   "scene": "scene-0796",
+   "frame": 38,
+   "correct": false,
+   "cause": "ordinary roadside object, map is right",
+   "seen": "trees and hedge beside the road"
+  },
+  {
+   "case": 18,
+   "rule": "missing_lane",
+   "scene": "scene-1094",
+   "frame": 33,
+   "correct": false,
+   "cause": "ordinary roadside object, map is right",
+   "seen": "bushes beside the road"
+  },
+  {
+   "case": 19,
+   "rule": "missing_lane",
+   "scene": "scene-0061",
+   "frame": 8,
+   "correct": false,
+   "cause": "ordinary roadside object, map is right",
+   "seen": "grass bank and trees beside the road"
+  },
+  {
+   "case": 20,
+   "rule": "missing_lane",
+   "scene": "scene-0655",
+   "frame": 27,
+   "correct": false,
+   "cause": "ordinary roadside object, map is right",
+   "seen": "pavement and tree beside the road"
+  },
+  {
+   "case": 21,
+   "rule": "missing_lane",
+   "scene": "scene-0103",
+   "frame": 30,
+   "correct": false,
+   "cause": "ordinary roadside object, map is right",
+   "seen": "building beside the road"
+  },
+  {
+   "case": 22,
+   "rule": "missing_lane",
+   "scene": "scene-1077",
+   "frame": 3,
+   "correct": false,
+   "cause": "ordinary roadside object, map is right",
+   "seen": "trees beside the road"
+  },
+  {
+   "case": 23,
+   "rule": "missing_lane",
+   "scene": "scene-0757",
+   "frame": 40,
+   "correct": false,
+   "cause": "ordinary roadside object, map is right",
+   "seen": "construction fence outside the road"
+  },
+  {
+   "case": 24,
+   "rule": "geometry_mismatch",
+   "scene": "scene-0916",
+   "frame": 11,
+   "correct": false,
+   "cause": "car off-centre inside a correctly mapped lane"
+  },
+  {
+   "case": 25,
+   "rule": "geometry_mismatch",
+   "scene": "scene-0061",
+   "frame": 7,
+   "correct": false,
+   "cause": "car off-centre inside a correctly mapped lane"
+  },
+  {
+   "case": 26,
+   "rule": "geometry_mismatch",
+   "scene": "scene-0757",
+   "frame": 21,
+   "correct": false,
+   "cause": "car off-centre inside a correctly mapped lane"
+  },
+  {
+   "case": 27,
+   "rule": "geometry_mismatch",
+   "scene": "scene-0061",
+   "frame": 4,
+   "correct": false,
+   "cause": "car off-centre inside a correctly mapped lane"
+  },
+  {
+   "case": 28,
+   "rule": "geometry_mismatch",
+   "scene": "scene-0916",
+   "frame": 12,
+   "correct": false,
+   "cause": "car off-centre inside a correctly mapped lane"
+  },
+  {
+   "case": 29,
+   "rule": "geometry_mismatch",
+   "scene": "scene-0757",
+   "frame": 25,
+   "correct": false,
+   "cause": "car off-centre inside a correctly mapped lane"
+  },
+  {
+   "case": 30,
+   "rule": "geometry_mismatch",
+   "scene": "scene-0757",
+   "frame": 15,
+   "correct": false,
+   "cause": "car off-centre inside a correctly mapped lane"
+  },
+  {
+   "case": 31,
+   "rule": "geometry_mismatch",
+   "scene": "scene-0916",
+   "frame": 40,
+   "correct": false,
+   "cause": "car off-centre inside a correctly mapped lane"
+  },
+  {
+   "case": 32,
+   "rule": "geometry_mismatch",
+   "scene": "scene-0061",
+   "frame": 5,
+   "correct": false,
+   "cause": "car off-centre inside a correctly mapped lane"
+  },
+  {
+   "case": 33,
+   "rule": "geometry_mismatch",
+   "scene": "scene-0061",
+   "frame": 6,
+   "correct": false,
+   "cause": "car off-centre inside a correctly mapped lane"
+  },
+  {
+   "case": 34,
+   "rule": "geometry_mismatch",
+   "scene": "scene-0757",
+   "frame": 36,
+   "correct": false,
+   "cause": "car off-centre inside a correctly mapped lane"
+  },
+  {
+   "case": 35,
+   "rule": "geometry_mismatch",
+   "scene": "scene-0916",
+   "frame": 20,
+   "correct": false,
+   "cause": "car off-centre inside a correctly mapped lane"
+  }
+ ]
+}

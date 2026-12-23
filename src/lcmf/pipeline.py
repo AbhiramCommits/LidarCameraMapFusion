@@ -71,15 +71,16 @@ def process_segment(segment_path: str, cfg: FusionConfig) -> list[dict[str, Any]
     from .mapping import (
         detect_map_discrepancies,
         frame_map_context,
+        moving_object_boxes,
         summarize_discrepancies,
         transform_map_to_ego,
     )
     from .preprocess import ego_motion_compensate, remove_ground, voxel_downsample
-    from .readers.synth_reader import SynthLogReader
+    from .readers import open_reader
 
     segment_path = os.path.abspath(segment_path)
     root, seg_id = os.path.dirname(segment_path), os.path.basename(segment_path)
-    reader = SynthLogReader(root, cache_segments=False)
+    reader = open_reader(root, cache_segments=False)
     data = reader.read_segment(seg_id)
     log_map = data.map
     bucket = segment_bucket(seg_id, cfg.segment_buckets)
@@ -120,7 +121,7 @@ def process_segment(segment_path: str, cfg: FusionConfig) -> list[dict[str, Any]
         )
 
         detector_cfg = clone_config(cfg)
-        detector_cfg.extra["exclude_boxes"] = boxes_ego
+        detector_cfg.extra["exclude_boxes"] = moving_object_boxes(boxes_ego, cfg)
         detector_cfg.extra["lateral_offset"] = ctx["lateral_offset_m"]
         detector_cfg.extra["history"] = history
         discrepancy_records = detect_map_discrepancies(pts_ego_full, map_ego, detector_cfg)
@@ -145,6 +146,7 @@ def process_segment(segment_path: str, cfg: FusionConfig) -> list[dict[str, Any]
                 frame.timestamp,
                 min_depth=cfg.min_depth,
                 max_depth=cfg.max_depth,
+                camera_timestamp=frame.sensors[camera].timestamp,
             )
             _uv, _depth, frustum_mask = projector.project(pts_ego)
             features = per_object_features(
@@ -481,7 +483,7 @@ def register_cli(sub, add_common) -> None:
 
 
 def cmd_build(args) -> int:
-    from .readers.synth_reader import SynthLogReader
+    from .readers import open_reader
 
     cfg = FusionConfig()
     if args.voxel_size is not None:
@@ -489,7 +491,7 @@ def cmd_build(args) -> int:
     if args.ground_method is not None:
         cfg.ground_method = args.ground_method
 
-    reader = SynthLogReader(args.in_dir)
+    reader = open_reader(args.in_dir)
     workers = args.workers or (os.cpu_count() or 1)
     result = run_batch(
         reader,

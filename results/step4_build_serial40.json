@@ -8,13 +8,13 @@
     "frames": 800,
     "records": 2400,
     "total_lidar_points": 11458925,
-    "wall_time_s": 215.6515,
-    "frames_per_s": 3.71,
-    "records_per_s": 11.129,
-    "points_per_s": 53136.3,
-    "peak_rss_mb": 766.11,
+    "wall_time_s": 95.387,
+    "frames_per_s": 8.387,
+    "records_per_s": 25.161,
+    "points_per_s": 120130.9,
+    "peak_rss_mb": 252.33,
     "children_peak_rss_mb": 0.0,
-    "output_bytes": 2833290,
+    "output_bytes": 3009486,
     "parquet_files": 120,
     "cameras_per_frame": 3,
     "config": {
@@ -40,6 +40,10 @@
       "drivable_cluster_cell_m": 2.0,
       "drivable_score_cap": 1.0,
       "exclude_margin_m": 0.8,
+      "static_categories": [
+        "movable_object.",
+        "static_object."
+      ],
       "structure_height_band": [
         0.3,
         4.0

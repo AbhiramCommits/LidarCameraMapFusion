@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-15T05:27:55",
+  "generated_at": "2026-12-23T06:14:08",
   "config": {
     "voxel_size": 0.2,
     "ground_method": "ransac",
@@ -23,6 +23,10 @@
     "drivable_cluster_cell_m": 2.0,
     "drivable_score_cap": 1.0,
     "exclude_margin_m": 0.8,
+    "static_categories": [
+      "movable_object.",
+      "static_object."
+    ],
     "structure_height_band": [
       0.3,
       4.0
@@ -50,7 +54,7 @@
       "fraction_iou_gt_0_7": 0.2753161483323297,
       "iou_with_at_least_3_points": {
         "num_objects": 81387,
-        "mean_iou": 0.4981730172537681,
+        "mean_iou": 0.4981730172537682,
         "median_iou": 0.5758796616474656,
         "p10_iou": 0.016308529501957533,
         "p90_iou": 0.8507558662305761,
@@ -87,11 +91,11 @@
       "per_category": {
         "human.pedestrian.adult": {
           "num_objects": 22364,
-          "mean_iou": 0.326329921292514,
+          "mean_iou": 0.3263299212925139,
           "median_iou": 0.3180643538728436,
           "fraction_iou_gt_0_5": 0.35186013235557145,
           "num_objects_ge5_points": 10511,
-          "mean_iou_ge5_points": 0.5731099449590317
+          "mean_iou_ge5_points": 0.5731099449590318
         },
         "vehicle.car": {
           "num_objects": 80594,
@@ -107,7 +111,7 @@
       "camera": "CAM_FRONT_LEFT",
       "requested_min_points": 0,
       "num_objects": 10801,
-      "mean_iou": 0.6346869261748341,
+      "mean_iou": 0.6346869261748342,
       "median_iou": 0.7552824289965256,
       "p10_iou": 0.11216904509015166,
       "p90_iou": 0.9336434457971815,
@@ -115,7 +119,7 @@
       "fraction_iou_gt_0_7": 0.5666142023886677,
       "iou_with_at_least_3_points": {
         "num_objects": 10764,
-        "mean_iou": 0.6368641861685165,
+        "mean_iou": 0.6368641861685166,
         "median_iou": 0.7562720718924377,
         "p10_iou": 0.11658116699630405,
         "p90_iou": 0.9337538514536534,
@@ -180,7 +184,7 @@
       "fraction_iou_gt_0_7": 0.5954592363261094,
       "iou_with_at_least_3_points": {
         "num_objects": 11591,
-        "mean_iou": 0.6502840992628829,
+        "mean_iou": 0.650284099262883,
         "median_iou": 0.773362783650341,
         "p10_iou": 0.11067707358043015,
         "p90_iou": 0.9408603704282558,
@@ -189,7 +193,7 @@
       },
       "iou_with_at_least_5_points": {
         "num_objects": 11535,
-        "mean_iou": 0.6533183335658131,
+        "mean_iou": 0.653318333565813,
         "median_iou": 0.7751127362268221,
         "p10_iou": 0.11674129795307464,
         "p90_iou": 0.9409131967362542,
@@ -217,7 +221,7 @@
       "per_category": {
         "human.pedestrian.adult": {
           "num_objects": 2599,
-          "mean_iou": 0.616380893768153,
+          "mean_iou": 0.6163808937681531,
           "median_iou": 0.7730543384725723,
           "fraction_iou_gt_0_5": 0.7210465563678338,
           "num_objects_ge5_points": 2531,
@@ -715,14 +719,14 @@
         "frames": 800,
         "records": 2400,
         "lidar_points": 11458925,
-        "wall_time_s": 215.6515,
-        "frames_per_s": 3.71,
-        "records_per_s": 11.129,
-        "points_per_s": 53136.3,
-        "peak_rss_mb": 766.11,
+        "wall_time_s": 95.387,
+        "frames_per_s": 8.387,
+        "records_per_s": 25.161,
+        "points_per_s": 120130.9,
+        "peak_rss_mb": 252.33,
         "children_peak_rss_mb": 0.0,
         "parquet_files": 120,
-        "output_bytes": 2833290
+        "output_bytes": 3009486
       },
       {
         "source": "step4_build_process40.json",
@@ -732,14 +736,14 @@
         "frames": 800,
         "records": 2400,
         "lidar_points": 11458925,
-        "wall_time_s": 67.4698,
-        "frames_per_s": 11.857,
-        "records_per_s": 35.571,
-        "points_per_s": 169837.7,
-        "peak_rss_mb": 112.48,
-        "children_peak_rss_mb": 629.88,
+        "wall_time_s": 24.3156,
+        "frames_per_s": 32.901,
+        "records_per_s": 98.702,
+        "points_per_s": 471257.7,
+        "peak_rss_mb": 143.38,
+        "children_peak_rss_mb": 154.14,
         "parquet_files": 120,
-        "output_bytes": 2833290
+        "output_bytes": 3009486
       },
       {
         "source": "step4_build_full.json",
@@ -749,23 +753,23 @@
         "frames": 24000,
         "records": 72000,
         "lidar_points": 344874295,
-        "wall_time_s": 2262.3272,
-        "frames_per_s": 10.609,
-        "records_per_s": 31.826,
-        "points_per_s": 152442.3,
-        "peak_rss_mb": 803.17,
-        "children_peak_rss_mb": 1083.59,
-        "parquet_files": 3168,
-        "output_bytes": 82469002
+        "wall_time_s": 1010.0865,
+        "frames_per_s": 23.76,
+        "records_per_s": 71.281,
+        "points_per_s": 341430.4,
+        "peak_rss_mb": 883.89,
+        "children_peak_rss_mb": 163.8,
+        "parquet_files": 3183,
+        "output_bytes": 83941308
       }
     ],
-    "speedup_parallel_over_serial": 3.196267070600476,
-    "parallel_efficiency": 0.3995333838250595,
+    "speedup_parallel_over_serial": 3.922872559180115,
+    "parallel_efficiency": 0.4903590698975144,
     "speedup_note": "serial and parallel runs use the same 40-segment / 800-frame subset (--limit 40) so the ratio is a like-for-like comparison",
-    "parquet_size_bytes": 82470564,
-    "parquet_files": 3168,
-    "raw_size_bytes": 7089771993,
-    "parquet_vs_raw_ratio": 0.011632329513759584,
+    "parquet_size_bytes": 83942957,
+    "parquet_files": 3183,
+    "raw_size_bytes": 7089772119,
+    "parquet_vs_raw_ratio": 0.011840007773316135,
     "generation": {
       "command": "python -m lcmf.synth.generate --out data/raw --segments 1200 --frames-per-segment 20 --seed 7 --azimuth-steps 512 --quiet",
       "source_log": "results/step4_generate_1200.txt",
@@ -867,7 +871,7 @@
   },
   "environment": {
     "python": "3.11.14",
-    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
     "machine": "arm64",
     "cpu_count": 8,
     "numpy": "2.4.6"

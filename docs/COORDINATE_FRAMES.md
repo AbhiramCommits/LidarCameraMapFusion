@@ -8,7 +8,7 @@ the pipeline unchanged.
 
 | Frame | Axes | Origin | Notes |
 |---|---|---|---|
-| `LIDAR_TOP` | `x` forward, `y` left, `z` up | sensor centre | right-handed; 1.84 m above the ground in the ego frame |
+| `LIDAR_TOP` | `x` forward, `y` left, `z` up | sensor centre | right-handed; 1.84 m above the ground in the ego frame. This is the synthetic mounting; on nuScenes `x` points right and `y` forward, which the calibration takes care of |
 | `CAM_FRONT`, `CAM_FRONT_LEFT`, `CAM_FRONT_RIGHT` | `x` right, `y` down, `z` forward | camera optical centre | the **OpenCV optical convention** |
 | `ego` | `x` forward, `y` left, `z` up | rear-axle centre, on the ground plane | right-handed |
 | `global` (a.k.a. map/world) | `x` east, `y` north, `z` up | map origin | right-handed |
@@ -143,8 +143,18 @@ implementation interpolates a few hundred poses per frame (vectorised in
 
 The synthetic generator exploits this deliberately: it stores points in the
 sensor frame at capture time, so the compensation stage has a measurable effect
-(reported in `results/REPORT.md`, typically > 70% residual-spread reduction on
-the static structures).
+(reported in `results/REPORT.md`): about 0.6 m per static point on average. The
+public nuScenes release has no per-point times, so the stage does nothing there.
+
+## 7b. Cameras fire at their own time
+
+In nuScenes each camera image has its own timestamp, tens of milliseconds away from
+the LiDAR sweep. Points in the ego frame at the LiDAR time are therefore carried
+through `global` to the ego pose at the camera time before they are projected:
+
+```
+p_cam = T_cam_from_ego · T_ego_from_global(t_cam) · T_global_from_ego(t_lidar) · p_ego
+```
 
 ## 8. Boxes
 
@@ -166,4 +176,5 @@ Lanes are stored as polylines in `global`; the pipeline moves them into the ego
 frame with `T_ego_from_global(timestamp)` before any comparison, so "the ego's
 lateral offset from the lane" is a signed distance in the ego frame —
 positive to the left of the lane's direction of travel. A lane's drivable polygon
-is the centre-line buffered by `width/2` along its local left normal.
+is its surveyed outline when the map has one (nuScenes lanes do), and otherwise the
+centre-line buffered by `width/2` along its local left normal.

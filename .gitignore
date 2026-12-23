@@ -30,3 +30,8 @@ ray_results/
 
 # OS
 .DS_Store
+
+# nuScenes (non-commercial licence, never commit)
+data/nuscenes/
+data/nuscenes_check/
+data/processed_nuscenes/

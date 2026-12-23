@@ -51,6 +51,7 @@ __all__ = [
     "polygon_distance",
     "min_distance_to_lanes",
     "exclude_annotated_mask",
+    "moving_object_boxes",
     "frame_map_context",
     "detect_map_discrepancies",
     "summarize_discrepancies",
@@ -74,6 +75,12 @@ class MapArrays:
     crosswalks: list[np.ndarray] = field(default_factory=list)
     intersection_ids: list[str] = field(default_factory=list)
     intersections: list[np.ndarray] = field(default_factory=list)
+    #: Surveyed outline per lane, or ``None`` where only the centreline is known.
+    lane_outlines: list[np.ndarray | None] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if not self.lane_outlines:
+            self.lane_outlines = [None] * len(self.lanes)
 
     def __len__(self) -> int:
         return len(self.lanes)
@@ -94,6 +101,8 @@ class MapArrays:
             "intersection_ids": list(self.intersection_ids),
             "intersections": [a.copy() for a in self.intersections],
         }
+        if "lanes" not in kwargs:
+            data["lane_outlines"] = [None if a is None else a.copy() for a in self.lane_outlines]
         data.update(kwargs)
         return MapArrays(**data)
 
@@ -135,6 +144,10 @@ def load_map(segment: Any) -> MapArrays:
         crosswalks=[np.asarray(p.polygon, dtype=np.float64) for p in log_map.crosswalks],
         intersection_ids=[p.polygon_id for p in log_map.intersections],
         intersections=[np.asarray(p.polygon, dtype=np.float64) for p in log_map.intersections],
+        lane_outlines=[
+            None if lane.polygon is None else np.asarray(lane.polygon, dtype=np.float64)
+            for lane in log_map.lanes
+        ],
     )
 
 
@@ -167,6 +180,9 @@ def transform_map_to_ego(
         crosswalks=move(m.crosswalks),
         intersection_ids=list(m.intersection_ids),
         intersections=move(m.intersections),
+        lane_outlines=[
+            None if a is None else transform_points(T_ego_from_global, a) for a in m.lane_outlines
+        ],
     )
 
 
@@ -188,6 +204,11 @@ def crop_map_to_radius(map_data: MapArrays, radius: float) -> MapArrays:
         return [s[0] for s in selected], [s[1] for s in selected], [s[2] for s in selected]
 
     lane_ids, lanes, offsets = keep_ids(map_data.lane_ids, map_data.lanes, map_data.lane_offsets)
+    outlines = [
+        outline
+        for lane, outline in zip(map_data.lanes, map_data.lane_outlines, strict=True)
+        if _min_distance(origin, lane) <= radius
+    ]
     cw_ids, cws, _ = keep_ids(map_data.crosswalk_ids, map_data.crosswalks)
     it_ids, its, _ = keep_ids(map_data.intersection_ids, map_data.intersections)
     return MapArrays(
@@ -200,6 +221,7 @@ def crop_map_to_radius(map_data: MapArrays, radius: float) -> MapArrays:
         crosswalks=cws,
         intersection_ids=it_ids,
         intersections=its,
+        lane_outlines=outlines,
     )
 
 
@@ -308,12 +330,17 @@ def nearest_lane(
 def lane_polygons(map_data: MapArrays) -> list[tuple[str, np.ndarray]]:
     """Build ``(lane_id, polygon (M, 2))`` road-surface polygons from centrelines.
 
-    The polygon is the centreline buffered by half the lane width, which is the
-    standard way to turn a lane centreline into a drivable-surface region.
+    A surveyed lane outline is used when the map has one; otherwise the
+    centreline is buffered by half the lane width.
     """
     out: list[tuple[str, np.ndarray]] = []
     half = map_data.lane_width / 2.0
-    for lid, poly in zip(map_data.lane_ids, map_data.lanes, strict=True):
+    for lid, poly, outline in zip(
+        map_data.lane_ids, map_data.lanes, map_data.lane_outlines, strict=True
+    ):
+        if outline is not None:
+            out.append((lid, outline[:, :2]))
+            continue
         if poly.shape[0] < 2:
             continue
         xy = poly[:, :2]
@@ -337,6 +364,13 @@ def points_in_polygon(pts_xy: np.ndarray, polygon_xy: np.ndarray) -> np.ndarray:
     inside = np.zeros(pts.shape[0], dtype=bool)
     if poly.shape[0] < 3:
         return inside
+    # Only points in the bounding box can be inside; a surveyed map has hundreds of lanes.
+    near = np.flatnonzero(
+        ((pts >= poly.min(axis=0)) & (pts <= poly.max(axis=0))).all(axis=1)
+    )
+    if near.size == 0:
+        return inside
+    pts, hit = pts[near], np.zeros(near.size, dtype=bool)
     j = poly.shape[0] - 1
     with np.errstate(divide="ignore", invalid="ignore"):
         for i in range(poly.shape[0]):
@@ -345,8 +379,9 @@ def points_in_polygon(pts_xy: np.ndarray, polygon_xy: np.ndarray) -> np.ndarray:
             crossing = ((yi > pts[:, 1]) != (yj > pts[:, 1])) & (
                 pts[:, 0] < (xj - xi) * (pts[:, 1] - yi) / (yj - yi) + xi
             )
-            inside ^= crossing
+            hit ^= crossing
             j = i
+    inside[near] = hit
     return inside
 
 
@@ -355,6 +390,7 @@ def polygon_distance(point_xy: np.ndarray, polygon_xy: np.ndarray) -> float:
     poly = np.asarray(polygon_xy, dtype=np.float64)
     if poly.shape[0] == 0:
         return float("inf")
+    poly = poly[:, :2]  # map polygons carry a z column
     if points_in_polygon(np.asarray(point_xy, dtype=np.float64).reshape(1, 2), poly)[0]:
         return 0.0
     closed = np.concatenate([poly, poly[:1]], axis=0)
@@ -466,46 +502,42 @@ def min_distance_to_lanes(
 ) -> np.ndarray:
     """Per-point distance to the nearest lane centreline (exact for near points).
 
-    A cheap vertex-distance pre-filter removes the vast majority of points (the
-    building facades 10-20 m away), and the exact point-to-segment distance is
-    only evaluated for the survivors within ``gate``.  Lane polylines are sampled
-    at ~2 m, so a point whose true segment distance is at most ``r`` has a vertex
-    distance of at most ``r + 1``; passing ``gate=r+1.5`` therefore never discards
-    a point that is genuinely inside the corridor.  Un-refined entries keep their
-    (larger) vertex distance, which fails a ``<= r`` comparison as intended.
+    Each lane is only measured against the points within ``gate`` of its bounding
+    box, which removes the building facades 10-20 m away.  Every distance up to
+    ``gate`` is exact; a point farther than ``gate`` from all lanes may come back
+    larger than its true distance (or infinite), so compare against ``<= gate``.
     """
     pts = np.asarray(pts_xy, dtype=np.float64).reshape(-1, 2)
-    if pts.shape[0] == 0 or not lanes:
-        return np.full(pts.shape[0], np.inf)
+    nearest = np.full(pts.shape[0], np.inf)
+    for lane in lanes:
+        v = np.asarray(lane, dtype=np.float64)[:, :2]
+        if v.shape[0] < 2:
+            continue
+        idx = np.flatnonzero(
+            ((pts >= v.min(axis=0) - gate) & (pts <= v.max(axis=0) + gate)).all(axis=1)
+        )
+        if idx.size == 0:
+            continue
+        a, ab = v[:-1], np.diff(v, axis=0)
+        l2 = np.maximum(np.einsum("ij,ij->i", ab, ab), 1e-12)
+        for start in range(0, idx.size, 4096):
+            part = idx[start : start + 4096]
+            ap = pts[part, None, :] - a[None]
+            t = np.clip(np.einsum("nij,ij->ni", ap, ab) / l2, 0.0, 1.0)
+            d = np.linalg.norm(ap - t[..., None] * ab[None], axis=2).min(axis=1)
+            nearest[part] = np.minimum(nearest[part], d)
+    return nearest
 
-    verdict = np.full(pts.shape[0], np.inf, dtype=np.float64)
-    vertices = [np.asarray(p, dtype=np.float64)[:, :2] for p in lanes if np.asarray(p).shape[0] >= 2]
-    if not vertices:
-        return verdict
 
-    chunk = 256
-    for v in vertices:
-        for start in range(0, v.shape[0], chunk):
-            block = v[start : start + chunk]
-            d = np.linalg.norm(pts[:, None, :] - block[None, :, :], axis=2)
-            np.minimum(verdict, d.min(axis=1), out=verdict)
+def moving_object_boxes(boxes: Sequence[Any] | None, cfg: FusionConfig) -> list[Any]:
+    """Annotated boxes that may explain a return without the map being wrong.
 
-    refined = verdict.copy()
-    survivors = np.flatnonzero(verdict <= gate)
-    if survivors.size:
-        sub = pts[survivors]
-        for v in vertices:
-            ab = v[1:] - v[:-1]
-            l2 = np.einsum("ij,ij->i", ab, ab)
-            for i in range(ab.shape[0]):
-                if l2[i] < 1e-12:
-                    continue
-                ap = sub - v[i]
-                t = np.clip((ap @ ab[i]) / l2[i], 0.0, 1.0)
-                closest = v[i] + t[:, None] * ab[i]
-                d = np.linalg.norm(sub - closest, axis=1)
-                np.minimum(refined[survivors], d, out=refined[survivors])
-    return refined
+    Barriers, cones and debris are annotated too, and they are exactly what the
+    occupancy rule is meant to report, so they stay in the evidence.
+    """
+    return [
+        b for b in boxes or [] if not getattr(b, "category", "").startswith(cfg.static_categories)
+    ]
 
 
 def exclude_annotated_mask(
@@ -542,21 +574,22 @@ def _best_cluster_score(
     candidate: np.ndarray,
     cfg: FusionConfig,
     min_extent: float,
-) -> tuple[float, int, float, int]:
+) -> tuple[float, int, float, int, list[float]]:
     """Score the strongest cluster of ``candidate`` points by point count.
 
-    Returns ``(score, best_count, best_range, num_qualifying_clusters)``.  A
+    Returns ``(score, best_count, best_range, num_qualifying_clusters, best_centre_xy)``.  A
     cluster only counts when it is at least ``min_extent`` metres across and has
     at least ``drivable_min_points`` points, which is what separates a barrier or
     a parked vehicle from a thin pole or a handful of stray returns.
     """
     n_cand = int(candidate.sum())
     if n_cand == 0:
-        return 0.0, 0, 0.0, 0
+        return 0.0, 0, 0.0, 0, []
     idx_all = np.flatnonzero(candidate)
     best_score = 0.0
     best_count = 0
     best_range = 0.0
+    best_centre: list[float] = []
     kept = 0
     for cluster in cluster_mask(pts_ego[idx_all][:, :2], cfg.drivable_cluster_cell_m):
         idx = idx_all[cluster]
@@ -572,7 +605,8 @@ def _best_cluster_score(
         score = min(cfg.drivable_score_cap, n / max(1.0, cfg.drivable_points_ref))
         if score > best_score:
             best_score, best_count, best_range = score, n, r
-    return best_score, best_count, best_range, kept
+            best_centre = [round(float(v), 2) for v in xy.mean(axis=0)]
+    return best_score, best_count, best_range, kept, best_centre
 
 
 def _occupancy_score(
@@ -595,13 +629,14 @@ def _occupancy_score(
             hit_lanes[lid] = n
 
     candidate &= in_lane
-    score, n_best, r_best, n_clusters = _best_cluster_score(
+    score, n_best, r_best, n_clusters, centre = _best_cluster_score(
         pts_ego, candidate, cfg, min_extent=cfg.drivable_min_extent_m
     )
     return score, {
         "num_points": int(candidate.sum()),
         "cluster_points": n_best,
         "range_m": round(r_best, 2),
+        "center_xy": centre,
         "clusters": n_clusters,
         "lanes": hit_lanes,
     }
@@ -629,7 +664,7 @@ def _structure_score(
     if not candidate.any():
         return 0.0, {"num_points": 0, "clusters": 0, "cluster_points": 0, "range_m": 0.0}
 
-    score, n_best, r_best, n_clusters = _best_cluster_score(
+    score, n_best, r_best, n_clusters, centre = _best_cluster_score(
         pts_ego, candidate, cfg, min_extent=cfg.structure_min_extent_m
     )
     if n_best < cfg.structure_min_points:
@@ -639,6 +674,7 @@ def _structure_score(
         "clusters": n_clusters,
         "cluster_points": n_best,
         "range_m": round(r_best, 2),
+        "center_xy": centre,
     }
 
 

@@ -1,6 +1,6 @@
 # LidarCameraMapFusion -- evaluation report
 
-Generated 2026-10-15T05:27:55 on macOS-27.0.1-arm64-arm-64bit (arm64, 8 CPUs, Python 3.11.14, NumPy 2.4.6).
+Generated 2026-12-23T06:14:08 on macOS-27.2.1-arm64-arm-64bit (arm64, 8 CPUs, Python 3.11.14, NumPy 2.4.6).
 
 Every number below was produced by running the pipeline on generated data; the JSON this report is rendered from is `results/metrics.json`.
 
@@ -13,20 +13,20 @@ Every number below was produced by running the pipeline on generated data; the J
 * (frame, camera) records: **72,000**
 * LiDAR points processed: **344,874,295**
 * backend: `process`, workers: **8**
-* wall time: **2,262.33 s**
-* throughput: **10.61 frames/s**, **31.83 records/s**, **152,442 points/s**
-* peak RSS (parent): 803.2 MiB; peak RSS (children): 1,083.6 MiB
-* Parquet files: 3,168; size on disk: **82.47 MB**
+* wall time: **1,010.09 s**
+* throughput: **23.76 frames/s**, **71.28 records/s**, **341,430 points/s**
+* peak RSS (parent): 883.9 MiB; peak RSS (children): 163.8 MiB
+* Parquet files: 3,183; size on disk: **83.94 MB**
 
 ### Parallel vs serial (identical 40-segment / 800-frame subset)
 
 | source | backend | workers | segments | frames | records | wall_time_s | frames_per_s | points_per_s | output_bytes |
 |---|---|---|---|---|---|---|---|---|---|
-| step4_build_serial40.json | serial | 1 | 40 | 800 | 2,400 | 215.6515 | 3.71 | 53,136.3 | 2,833,290 |
-| step4_build_process40.json | process | 8 | 40 | 800 | 2,400 | 67.4698 | 11.857 | 169,837.7 | 2,833,290 |
-| step4_build_full.json | process | 8 | 1,200 | 24,000 | 72,000 | 2,262.3272 | 10.609 | 152,442.3 | 82,469,002 |
+| step4_build_serial40.json | serial | 1 | 40 | 800 | 2,400 | 95.387 | 8.387 | 120,130.9 | 3,009,486 |
+| step4_build_process40.json | process | 8 | 40 | 800 | 2,400 | 24.3156 | 32.901 | 471,257.7 | 3,009,486 |
+| step4_build_full.json | process | 8 | 1,200 | 24,000 | 72,000 | 1,010.0865 | 23.76 | 341,430.4 | 83,941,308 |
 
-Measured speedup: **3.2x** vs serial on the same subset (parallel efficiency 40% of 8 workers).
+Measured speedup: **3.92x** vs serial on the same subset (parallel efficiency 49% of 8 workers).
 
 ### Log generation (synthetic data)
 
@@ -36,8 +36,8 @@ Measured speedup: **3.2x** vs serial on the same subset (parallel efficiency 40%
 ### Storage
 
 * raw LiDAR (`.npy`, float32): **7.09 GB**
-* processed Parquet (zstd): **82.47 MB** (3,168 files)
-* Parquet / raw ratio: **1.16%** (the Parquet dataset holds derived per-object features and calibration, not the raw cloud)
+* processed Parquet (zstd): **83.94 MB** (3,183 files)
+* Parquet / raw ratio: **1.18%** (the Parquet dataset holds derived per-object features and calibration, not the raw cloud)
 
 ## Projection accuracy (projected GT corners vs projected LiDAR hull)
 
