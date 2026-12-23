@@ -214,9 +214,15 @@ Every command that takes a dataset directory recognises a nuScenes folder by its
 
 ## What I learned
 
-- TODO
-- TODO
-- TODO
+- **A detector can be tuned to its own simulator.** Mine has 0.92 precision on synthetic logs. On real nuScenes scenes it flags
+  every frame, and 1 of 36 sampled flags was right.
+- **Each simplification became a failure.** My synthetic world had a flat road, no trees above the lane and a car that stays
+  centred. Each rule broke on one of the things I had left out.
+- **High recall can mean nothing.** The obstacle rule catches 99% of the labelled obstacles, but it also fires on 87% of all
+  frames.
+- **Code that has never run is not done.** The nuScenes map reader called a devkit function that doesn't exist.
+- **Heights need a local reference.** Measuring them from the car turns a rising road into an obstacle. I would measure from the
+  road surface and limit the height next.
 
 ## Licence
 
