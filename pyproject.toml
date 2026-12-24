@@ -19,7 +19,7 @@ classifiers = [
 ]
 dependencies = [
   "numpy>=1.24,<3",
-  "pyarrow>=14",
+  "pyarrow>=26",
   "duckdb>=0.10",
   "matplotlib>=3.7",
   "opencv-python-headless>=4.8",
@@ -81,7 +81,6 @@ filterwarnings = ["ignore::DeprecationWarning"]
 [tool.coverage.run]
 source = ["src/lcmf"]
 branch = true
-omit = ["src/lcmf/readers/nuscenes_reader.py"]
 
 [tool.coverage.report]
 show_missing = true

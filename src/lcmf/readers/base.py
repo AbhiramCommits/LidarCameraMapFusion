@@ -136,6 +136,8 @@ class Lane:
     left_boundary: np.ndarray | None = None
     right_boundary: np.ndarray | None = None
     lane_offset: float = 0.0
+    #: Surveyed lane outline ``(M, 2+)``; without it the centreline is buffered by half the width.
+    polygon: np.ndarray | None = None
 
 
 @dataclass

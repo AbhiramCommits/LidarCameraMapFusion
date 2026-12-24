@@ -59,6 +59,8 @@ class FusionConfig:
     #: passing car looks like an unrecorded obstacle.  Too large a margin starts
     #: swallowing genuine unannotated obstacles next to a car.
     exclude_margin_m: float = 0.8
+    #: Annotated categories that are not excluded: they are the obstacles to find.
+    static_categories: tuple[str, ...] = ("movable_object.", "static_object.")
     # (b) missing-lane evidence
     structure_height_band: tuple[float, float] = (0.3, 4.0)
     structure_min_points: int = 12

@@ -43,7 +43,8 @@ def _f(value, digits: int = 4) -> str:
     if isinstance(value, float):
         if np.isnan(value):
             return "n/a"
-        return f"{value:,.{digits}f}".rstrip("0").rstrip(".")
+        text = f"{value:,.{digits}f}"
+        return text.rstrip("0").rstrip(".") if digits else text
     if isinstance(value, int):
         return f"{value:,}"
     return str(value)

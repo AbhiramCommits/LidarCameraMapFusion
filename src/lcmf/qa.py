@@ -342,10 +342,10 @@ def render_segment_frames(
 
     # Clamp the requested frames to the segment: asking for frame 10 of a
     # 4-frame segment should render what exists rather than crash.
-    from .readers.synth_reader import SynthLogReader
+    from .readers import open_reader
 
     segment_path = os.path.abspath(segment_path)
-    reader = SynthLogReader(os.path.dirname(segment_path))
+    reader = open_reader(os.path.dirname(segment_path))
     segment = reader.read_segment(os.path.basename(segment_path))
     n_frames = len(segment.frames)
     requested = list(frame_indices)

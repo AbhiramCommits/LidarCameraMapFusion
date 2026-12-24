@@ -46,12 +46,12 @@ def fuse_frame(
         transfer_boxes_to_frame,
     )
     from .preprocess import ego_motion_compensate, remove_ground, voxel_downsample
-    from .readers.synth_reader import SynthLogReader
+    from .readers import open_reader
 
     cfg = cfg or FusionConfig()
     segment_path = os.path.abspath(segment_path)
     root, seg_id = os.path.dirname(segment_path), os.path.basename(segment_path)
-    reader = SynthLogReader(root)
+    reader = open_reader(root)
     data = reader.read_segment(seg_id)
     frame = data.get_frame(frame_index)
     calib = data.calibrations[camera]
@@ -90,6 +90,7 @@ def fuse_frame(
         frame.timestamp,
         min_depth=cfg.min_depth,
         max_depth=cfg.max_depth,
+        camera_timestamp=frame.sensors[camera].timestamp,
     )
     uv, depth, frustum_mask = projector.project(pts_ego)
 
@@ -152,6 +153,7 @@ def fuse_frame(
         from .mapping import (
             detect_map_discrepancies,
             frame_map_context,
+            moving_object_boxes,
             summarize_discrepancies,
             transform_map_to_ego,
         )
@@ -168,7 +170,7 @@ def fuse_frame(
         ctx = frame_map_context(frame, data.tree, log_map, points_ego=pts_ego, cfg=cfg)
 
         detector_cfg = copy.deepcopy(cfg)
-        detector_cfg.extra["exclude_boxes"] = boxes_ego
+        detector_cfg.extra["exclude_boxes"] = moving_object_boxes(boxes_ego, cfg)
         detector_cfg.extra["lateral_offset"] = ctx["lateral_offset_m"]
         detector_cfg.extra["history"] = history
         records = detect_map_discrepancies(pts_ego_full, map_ego, detector_cfg)

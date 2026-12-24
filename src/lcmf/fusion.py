@@ -172,11 +172,24 @@ def make_camera_projector(
     min_depth: float = 1.0,
     max_depth: float = 80.0,
     ego_frame: str = "ego",
+    camera_timestamp: float | None = None,
+    global_frame: str = "global",
 ) -> CameraProjector:
-    """Build a :class:`CameraProjector` for ``camera`` from the transform tree."""
+    """Build a :class:`CameraProjector` for ``camera`` from the transform tree.
+
+    Real cameras do not fire at the LiDAR timestamp.  With ``camera_timestamp``
+    the ego-frame input (expressed at ``timestamp``) is carried through the global
+    frame to the vehicle's pose at the moment the image was taken.
+    """
     # lookup(src, dst) returns T with p_dst = T @ p_src, so ego -> camera is
     # lookup("ego", camera).
     T_ego_to_cam = tree.lookup(ego_frame, camera, timestamp)
+    if camera_timestamp is not None and timestamp is not None and camera_timestamp != timestamp:
+        T_ego_to_cam = (
+            T_ego_to_cam
+            @ tree.lookup(global_frame, ego_frame, camera_timestamp)
+            @ tree.lookup(ego_frame, global_frame, timestamp)
+        )
     return CameraProjector(
         name=camera,
         K=np.asarray(K, dtype=np.float64),
