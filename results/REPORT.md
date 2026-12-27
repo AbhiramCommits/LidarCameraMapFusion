@@ -1,6 +1,6 @@
 # LidarCameraMapFusion -- evaluation report
 
-Generated 2026-12-23T06:14:08 on macOS-27.2.1-arm64-arm-64bit (arm64, 8 CPUs, Python 3.11.14, NumPy 2.4.6).
+Generated 2026-12-27T00:46:46 on macOS-27.2.1-arm64-arm-64bit (arm64, 8 CPUs, Python 3.11.14, NumPy 2.4.6).
 
 Every number below was produced by running the pipeline on generated data; the JSON this report is rendered from is `results/metrics.json`.
 
@@ -36,7 +36,7 @@ Measured speedup: **3.92x** vs serial on the same subset (parallel efficiency 49
 ### Storage
 
 * raw LiDAR (`.npy`, float32): **7.09 GB**
-* processed Parquet (zstd): **83.94 MB** (3,183 files)
+* processed Parquet (zstd): **83.81 MB** (3,174 files)
 * Parquet / raw ratio: **1.18%** (the Parquet dataset holds derived per-object features and calibration, not the raw cloud)
 
 ## Projection accuracy (projected GT corners vs projected LiDAR hull)
@@ -87,33 +87,33 @@ Per category:
 *Source: `results/metrics.json` -> `discrepancy`; curve image `results/pr_curve.png`. Ground truth: `data/raw/seg_*/discrepancy_gt.json` (regenerate with `make data`).*
 
 * frames evaluated: **24,000** (5,670 positive, 18,330 negative, positive rate 0.2362); GT from the injected ground truths.
-* operating threshold: **0.513** (requested 0.5); best-F1 threshold **0.513** at F1 0.8963
-* precision **0.9182**, recall **0.8753**, F1 **0.8963**
-* confusion matrix: TP 4963, FP 442, FN 707, TN 17888
+* operating threshold: **0.513** (requested 0.5); best-F1 threshold **0.513** at F1 0.8956
+* precision **0.9227**, recall **0.87**, F1 **0.8956**
+* confusion matrix: TP 4933, FP 413, FN 737, TN 17917
 
 Per injected type (recall at the operating threshold):
 
 | type | gt | detected | recall |
 |---|---|---|---|
-| construction_obstacle | 2,280 | 2,014 | 0.8833 |
+| construction_obstacle | 2,280 | 2,001 | 0.8776 |
 | geometry_mismatch | 1,450 | 1,158 | 0.7986 |
-| missing_lane | 1,940 | 1,791 | 0.9232 |
+| missing_lane | 1,940 | 1,774 | 0.9144 |
 
 
 Threshold sweep (every 4th row of the 40-point PR curve):
 
 | threshold | precision | recall | f1 | tp | fp | fn | tn |
 |---|---|---|---|---|---|---|---|
-| 0 | 0.8899 | 0.8869 | 0.8884 | 5,029 | 622 | 641 | 17,708 |
-| 0.1026 | 0.8899 | 0.8869 | 0.8884 | 5,029 | 622 | 641 | 17,708 |
-| 0.2051 | 0.9004 | 0.885 | 0.8926 | 5,018 | 555 | 652 | 17,775 |
-| 0.3077 | 0.9083 | 0.881 | 0.8944 | 4,995 | 504 | 675 | 17,826 |
-| 0.4103 | 0.9133 | 0.8783 | 0.8954 | 4,980 | 473 | 690 | 17,857 |
-| 0.5128 | 0.9182 | 0.8753 | 0.8963 | 4,963 | 442 | 707 | 17,888 |
-| 0.6154 | 0.9203 | 0.8677 | 0.8932 | 4,920 | 426 | 750 | 17,904 |
-| 0.7179 | 0.9228 | 0.8578 | 0.8891 | 4,864 | 407 | 806 | 17,923 |
-| 0.8205 | 0.9243 | 0.849 | 0.8851 | 4,814 | 394 | 856 | 17,936 |
-| 0.9231 | 0.9081 | 0.664 | 0.7671 | 3,765 | 381 | 1,905 | 17,949 |
+| 0 | 0.8961 | 0.8781 | 0.887 | 4,979 | 577 | 691 | 17,753 |
+| 0.1026 | 0.8961 | 0.8781 | 0.887 | 4,979 | 577 | 691 | 17,753 |
+| 0.2051 | 0.9057 | 0.8778 | 0.8915 | 4,977 | 518 | 693 | 17,812 |
+| 0.3077 | 0.9122 | 0.8755 | 0.8934 | 4,964 | 478 | 706 | 17,852 |
+| 0.4103 | 0.9182 | 0.8735 | 0.8953 | 4,953 | 441 | 717 | 17,889 |
+| 0.5128 | 0.9227 | 0.87 | 0.8956 | 4,933 | 413 | 737 | 17,917 |
+| 0.6154 | 0.9236 | 0.8612 | 0.8913 | 4,883 | 404 | 787 | 17,926 |
+| 0.7179 | 0.9252 | 0.8508 | 0.8864 | 4,824 | 390 | 846 | 17,940 |
+| 0.8205 | 0.9266 | 0.842 | 0.8823 | 4,774 | 378 | 896 | 17,952 |
+| 0.9231 | 0.9098 | 0.6563 | 0.7625 | 3,721 | 369 | 1,949 | 17,961 |
 
 ![PR curve](pr_curve.png)
 

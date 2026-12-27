@@ -2,62 +2,55 @@
   "frames": 404,
   "scenes": 10,
   "flagged_frames": {
-    "hits": 404,
+    "hits": 116,
     "of": 404,
-    "share": 1.0
+    "share": 0.287
   },
   "rules": {
     "construction_obstacle": {
       "fired": {
-        "hits": 352,
+        "hits": 88,
         "of": 404,
-        "share": 0.871
+        "share": 0.218
       },
       "strongest_cluster_on_drivable_area": {
-        "hits": 341,
-        "of": 352,
-        "share": 0.969
+        "hits": 83,
+        "of": 88,
+        "share": 0.943
       },
       "height_evidence": {
-        "overhead": 209,
-        "flat surface": 72,
-        "other": 71
+        "other": 85,
+        "overhead": 3
       },
       "nearest_annotation": {
-        "none": 307,
-        "vehicle.car": 15,
-        "movable_object.barrier": 7,
-        "movable_object.trafficcone": 7,
-        "vehicle.construction": 7,
-        "human.pedestrian.adult": 5,
-        "vehicle.bicycle": 2,
-        "vehicle.bus.rigid": 2
+        "none": 49,
+        "movable_object.barrier": 29,
+        "movable_object.trafficcone": 6,
+        "human.pedestrian.adult": 3,
+        "vehicle.car": 1
       }
     },
     "missing_lane": {
       "fired": {
-        "hits": 404,
+        "hits": 58,
         "of": 404,
-        "share": 1.0
+        "share": 0.144
       },
       "strongest_cluster_on_drivable_area": {
-        "hits": 22,
-        "of": 404,
-        "share": 0.054
+        "hits": 58,
+        "of": 58,
+        "share": 1.0
       },
       "height_evidence": {
-        "other": 243,
-        "overhead": 155,
-        "flat surface": 6
+        "other": 49,
+        "overhead": 9
       },
       "nearest_annotation": {
-        "none": 357,
-        "human.pedestrian.adult": 24,
-        "vehicle.car": 9,
-        "movable_object.barrier": 5,
-        "static_object.bicycle_rack": 4,
-        "movable_object.trafficcone": 3,
-        "vehicle.motorcycle": 2
+        "movable_object.trafficcone": 34,
+        "static_object.bicycle_rack": 9,
+        "none": 8,
+        "vehicle.truck": 4,
+        "human.pedestrian.adult": 3
       }
     },
     "geometry_mismatch": {
@@ -75,14 +68,14 @@
       "share": 0.176
     },
     "precision": {
-      "hits": 70,
-      "of": 352,
-      "share": 0.199
+      "hits": 47,
+      "of": 88,
+      "share": 0.534
     },
     "recall": {
-      "hits": 70,
+      "hits": 47,
       "of": 71,
-      "share": 0.986
+      "share": 0.662
     }
   },
   "geometry_mismatch_while_in_mapped_lane": {
@@ -113,14 +106,16 @@
   "manual_check": {
     "construction_obstacle": {
       "precision": {
-        "hits": 1,
+        "hits": 5,
         "of": 12,
-        "share": 0.083
+        "share": 0.417
       },
       "causes": {
-        "road surface that rises away from the car": 6,
-        "tree canopy or structure overhead": 5,
-        "construction fence in a mapped lane": 1
+        "tree canopy or bushes at the edge of the lane": 3,
+        "construction fence on the road": 3,
+        "building front over a mapped driveway": 3,
+        "construction barriers in the lane": 2,
+        "could not be identified": 1
       }
     },
     "missing_lane": {
@@ -130,7 +125,11 @@
         "share": 0.0
       },
       "causes": {
-        "ordinary roadside object, map is right": 12
+        "construction fence on the road, but no lane is missing": 3,
+        "trees beside a car park": 3,
+        "building front over a mapped driveway": 3,
+        "bicycle rack in the parking strip": 2,
+        "bushes beside a driveway": 1
       }
     },
     "geometry_mismatch": {
@@ -144,9 +143,9 @@
       }
     },
     "all": {
-      "hits": 1,
+      "hits": 5,
       "of": 36,
-      "share": 0.028
+      "share": 0.139
     }
   }
 }

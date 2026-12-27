@@ -41,8 +41,19 @@ class FusionConfig:
     lane_search_radius_m: float = 12.0
 
     # -- discrepancy detection --------------------------------------------
+    #: Heights in rules (a) and (b) are measured from the local road surface: the
+    #: low returns of each grid cell, or of a nearby cell plus the steepest rise a
+    #: road is allowed between the two.
+    ground_cell_m: float = 2.0
+    ground_reach_m: float = 10.0
+    ground_max_slope: float = 0.15
+    #: A cell whose low point is this far below its neighbours holds reflections
+    #: (a wet or shiny road mirrors the beam) and is left out.
+    ground_ghost_m: float = 1.0
     # (a) drivable-surface occupancy
     drivable_height_m: float = 0.4
+    #: Returns higher than this above the road do not block a car.
+    obstacle_top_m: float = 2.5
     #: A solid obstacle is expected to return about this many points at the
     #: detector's working range (~20 m).  Scores are the observed cluster size
     #: divided by it, capped at 1, so the rule is an absolute (not range-scaled)
@@ -62,7 +73,9 @@ class FusionConfig:
     #: Annotated categories that are not excluded: they are the obstacles to find.
     static_categories: tuple[str, ...] = ("movable_object.", "static_object.")
     # (b) missing-lane evidence
-    structure_height_band: tuple[float, float] = (0.3, 4.0)
+    structure_height_band: tuple[float, float] = (0.3, 2.5)
+    #: Structure this close to the edge of the mapped drivable area is roadside.
+    drivable_edge_m: float = 0.5
     structure_min_points: int = 12
     structure_min_extent_m: float = 2.0
     structure_corridor_m: float = 6.0

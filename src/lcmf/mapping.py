@@ -50,6 +50,8 @@ __all__ = [
     "points_in_polygon",
     "polygon_distance",
     "min_distance_to_lanes",
+    "height_above_road",
+    "in_drivable_area",
     "exclude_annotated_mask",
     "moving_object_boxes",
     "frame_map_context",
@@ -77,6 +79,8 @@ class MapArrays:
     intersections: list[np.ndarray] = field(default_factory=list)
     #: Surveyed outline per lane, or ``None`` where only the centreline is known.
     lane_outlines: list[np.ndarray | None] = field(default_factory=list)
+    #: Outer ring and hole rings per drivable area; empty when the map has none.
+    drivable_areas: list[list[np.ndarray]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         if not self.lane_outlines:
@@ -100,6 +104,7 @@ class MapArrays:
             "crosswalks": [a.copy() for a in self.crosswalks],
             "intersection_ids": list(self.intersection_ids),
             "intersections": [a.copy() for a in self.intersections],
+            "drivable_areas": [[r.copy() for r in rings] for rings in self.drivable_areas],
         }
         if "lanes" not in kwargs:
             data["lane_outlines"] = [None if a is None else a.copy() for a in self.lane_outlines]
@@ -148,6 +153,9 @@ def load_map(segment: Any) -> MapArrays:
             None if lane.polygon is None else np.asarray(lane.polygon, dtype=np.float64)
             for lane in log_map.lanes
         ],
+        drivable_areas=[
+            [np.asarray(r, dtype=np.float64) for r in rings] for rings in log_map.drivable_areas
+        ],
     )
 
 
@@ -183,6 +191,7 @@ def transform_map_to_ego(
         lane_outlines=[
             None if a is None else transform_points(T_ego_from_global, a) for a in m.lane_outlines
         ],
+        drivable_areas=[move(rings) for rings in m.drivable_areas],
     )
 
 
@@ -222,6 +231,7 @@ def crop_map_to_radius(map_data: MapArrays, radius: float) -> MapArrays:
         intersection_ids=it_ids,
         intersections=its,
         lane_outlines=outlines,
+        drivable_areas=map_data.drivable_areas,
     )
 
 
@@ -609,13 +619,99 @@ def _best_cluster_score(
     return best_score, best_count, best_range, kept, best_centre
 
 
+def height_above_road(pts_ego: np.ndarray, cfg: FusionConfig | None = None) -> np.ndarray:
+    """Height of every point above the local road surface.
+
+    Each ``ground_cell_m`` cell with at least three returns has a low point (its 5th
+    percentile height).  The road under a point is the lowest of its own cell's low
+    point and those of the cells within ``ground_reach_m``, each raised by
+    ``ground_max_slope`` times the distance.  A road that climbs away from the car
+    therefore stays at height zero, while an obstacle that hides the road below it
+    is still measured from the road next to it.  Cells with returns from below the
+    road (reflections) are left out, see ``ground_ghost_m``.
+    """
+    cfg = cfg or FusionConfig()
+    pts = np.asarray(pts_ego, dtype=np.float64)
+    if pts.shape[0] == 0:
+        return np.zeros(0)
+    cell = cfg.ground_cell_m
+    keys = np.floor(pts[:, :2] / cell).astype(np.int64)
+    keys -= keys.min(axis=0)
+    shape = keys.max(axis=0) + 1
+    flat = keys[:, 0] * shape[1] + keys[:, 1]
+    order = np.lexsort((pts[:, 2], flat))
+    used, start, count = np.unique(flat[order], return_index=True, return_counts=True)
+    low = pts[order[start + (0.05 * (count - 1)).astype(np.int64)], 2]
+    enough = count >= 3
+
+    reach = int(np.ceil(cfg.ground_reach_m / cell))
+    padded = np.full(tuple(shape + 2 * reach), np.inf)
+    rows, cols = np.divmod(used, shape[1])
+    rows, cols, low = rows[enough] + reach, cols[enough] + reach, low[enough]
+    padded[rows, cols] = low
+    around = np.stack(
+        [
+            padded[rows + dx, cols + dy]
+            for dx in range(-2, 3)
+            for dy in range(-2, 3)
+            if (dx or dy) and max(abs(dx), abs(dy)) <= reach
+        ],
+        axis=1,
+    )
+    around[~np.isfinite(around)] = np.nan
+    known = np.isfinite(around).sum(axis=1) >= 3
+    ghost = np.zeros(low.shape[0], dtype=bool)
+    ghost[known] = low[known] < np.nanmedian(around[known], axis=1) - cfg.ground_ghost_m
+    padded[rows[ghost], cols[ghost]] = np.inf
+    road = np.full(tuple(shape), np.inf)
+    for dx in range(-reach, reach + 1):
+        for dy in range(-reach, reach + 1):
+            distance = cell * float(np.hypot(dx, dy))
+            if distance > cfg.ground_reach_m:
+                continue
+            shifted = padded[
+                reach + dx : reach + dx + shape[0], reach + dy : reach + dy + shape[1]
+            ]
+            np.minimum(road, shifted + cfg.ground_max_slope * distance, out=road)
+    under = road[keys[:, 0], keys[:, 1]]
+    # Nothing to compare with nearby: fall back to the ego frame, whose origin is on the road.
+    return pts[:, 2] - np.where(np.isfinite(under), under, 0.0)
+
+
+def in_drivable_area(
+    pts_xy: np.ndarray, areas: Sequence[Sequence[np.ndarray]], edge: float = 0.0
+) -> np.ndarray:
+    """Points inside a drivable area, outside its holes and ``edge`` metres from its border.
+
+    Areas may touch each other, so a point only has to clear the border of one of them.
+    """
+    pts = np.asarray(pts_xy, dtype=np.float64).reshape(-1, 2)
+    inside = np.zeros(pts.shape[0], dtype=bool)
+    for rings in areas:
+        crossings = np.zeros(pts.shape[0], dtype=np.int64)
+        for ring in rings:
+            crossings += points_in_polygon(pts, ring[:, :2])
+        hit = np.flatnonzero(crossings % 2 == 1)
+        if edge > 0.0 and hit.size:
+            closed = [np.vstack([ring, ring[:1]]) for ring in rings]
+            hit = hit[min_distance_to_lanes(pts[hit], closed, gate=edge) > edge]
+        inside[hit] = True
+    return inside
+
+
 def _occupancy_score(
     pts_ego: np.ndarray, lane_polys: list[tuple[str, np.ndarray]], cfg: FusionConfig,
-    exclude: np.ndarray,
+    exclude: np.ndarray, height: np.ndarray, areas: Sequence[Sequence[np.ndarray]],
 ) -> tuple[float, dict[str, Any]]:
-    """Rule (a): above-ground returns inside a mapped lane that are not annotated."""
-    height = pts_ego[:, 2] > cfg.drivable_height_m
-    candidate = height & ~exclude
+    """Rule (a): returns standing on a mapped lane that are not annotated.
+
+    Lanes through a junction have a guessed width, so when the map has a drivable
+    area the returns must stand on that too.
+    """
+    candidate = (height > cfg.drivable_height_m) & (height <= cfg.obstacle_top_m) & ~exclude
+    if areas:
+        idx = np.flatnonzero(candidate)
+        candidate[idx] = in_drivable_area(pts_ego[idx, :2], areas)
     if not candidate.any():
         return 0.0, {"num_points": 0, "lanes": [], "cluster_points": 0, "range_m": 0.0}
 
@@ -643,11 +739,16 @@ def _occupancy_score(
 
 
 def _structure_score(
-    pts_ego: np.ndarray, map_ego: MapArrays, cfg: FusionConfig, exclude: np.ndarray
+    pts_ego: np.ndarray, map_ego: MapArrays, cfg: FusionConfig, exclude: np.ndarray,
+    height: np.ndarray,
 ) -> tuple[float, dict[str, Any]]:
-    """Rule (b): structured returns in the near-road corridor but outside every lane."""
+    """Rule (b): structured returns in the near-road corridor but outside every lane.
+
+    When the map has a drivable area, only structure inside it counts: beside the
+    road, trees, fences and buildings are expected.
+    """
     z0, z1 = cfg.structure_height_band
-    band = (pts_ego[:, 2] >= z0) & (pts_ego[:, 2] <= z1) & ~exclude
+    band = (height >= z0) & (height <= z1) & ~exclude
     if not band.any():
         return 0.0, {"num_points": 0, "clusters": 0, "cluster_points": 0, "range_m": 0.0}
 
@@ -661,6 +762,11 @@ def _structure_score(
     ) <= corridor_r
 
     candidate = band & ~in_lane & in_corridor
+    if map_ego.drivable_areas:
+        idx = np.flatnonzero(candidate)
+        candidate[idx] = in_drivable_area(
+            pts_ego[idx, :2], map_ego.drivable_areas, cfg.drivable_edge_m
+        )
     if not candidate.any():
         return 0.0, {"num_points": 0, "clusters": 0, "cluster_points": 0, "range_m": 0.0}
 
@@ -729,14 +835,17 @@ def detect_map_discrepancies(
         return []
 
     exclude = exclude_annotated_mask(pts, cfg.extra.get("exclude_boxes"), cfg.exclude_margin_m)
+    height = height_above_road(pts, cfg)
     records: list[dict[str, Any]] = []
 
     lane_polys = lane_polygons(map_ego)
-    score_a, detail_a = _occupancy_score(pts, lane_polys, cfg, exclude)
+    score_a, detail_a = _occupancy_score(
+        pts, lane_polys, cfg, exclude, height, map_ego.drivable_areas
+    )
     if score_a > 0.0:
         records.append({"type": "construction_obstacle", "score": score_a, "details": detail_a})
 
-    score_b, detail_b = _structure_score(pts, map_ego, cfg, exclude)
+    score_b, detail_b = _structure_score(pts, map_ego, cfg, exclude, height)
     if score_b > 0.0:
         records.append({"type": "missing_lane", "score": score_b, "details": detail_b})
 

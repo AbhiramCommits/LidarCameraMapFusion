@@ -28,6 +28,7 @@ from lcmf.geometry import box_to_corners, transform_points
 from lcmf.mapping import (
     detect_map_discrepancies,
     frame_map_context,
+    height_above_road,
     lane_polygons,
     moving_object_boxes,
     points_in_polygon,
@@ -92,6 +93,7 @@ class Scene:
         return {
             "frame": frame,
             "points": pts,
+            "height": height_above_road(pts, cfg),
             "boxes": boxes,
             "context": ctx,
             "map": map_ego,
@@ -128,14 +130,14 @@ def nearest_annotation(found: dict[str, Any], xy: list[float], reach: float = 3.
     return best[0]
 
 
-def height_evidence(pts: np.ndarray, xy: list[float], floor: float) -> str:
-    """What the returns within 3 m of a flagged cluster look like in height.
+def height_evidence(pts: np.ndarray, height: np.ndarray, xy: list[float], floor: float) -> str:
+    """What the returns within 3 m of a flagged cluster look like in height above the road.
 
     ``flat surface``: every return, low ones included, lies in one thin sheet, which is
     how a road that climbs away from the car looks. ``overhead``: the raised returns are
     mostly above vehicle height, as with tree canopy.
     """
-    z = pts[np.linalg.norm(pts[:, :2] - xy, axis=1) < 3.0, 2]
+    z = height[np.linalg.norm(pts[:, :2] - xy, axis=1) < 3.0]
     raised = z[z > floor]
     if raised.size and np.median(raised) > 2.5:
         return "overhead"
@@ -180,7 +182,9 @@ def score_scene(job: tuple[str, str]) -> list[dict[str, Any]]:
                 floor = cfg.drivable_height_m
                 if rule == "missing_lane":
                     floor = cfg.structure_height_band[0]
-                entry["height"] = height_evidence(found["points"], centre, floor)
+                entry["height"] = height_evidence(
+                    found["points"], found["height"], centre, floor
+                )
             else:
                 entry["lateral_offset_m"] = round(record["details"]["lateral_offset_m"], 2)
             row["rules"][rule] = entry
@@ -247,7 +251,8 @@ def render(scene: Scene, rule: str, row: dict[str, Any], path: str) -> None:
         image = cv2.imread(frame.sensors[camera].path)[:, :, ::-1]
         ax.imshow(image)
         if centre:
-            near = pts[(np.linalg.norm(pts[:, :2] - centre, axis=1) < 3.0) & (pts[:, 2] > 0.3)]
+            raised = (found["height"] > 0.3) & (found["height"] <= scene.cfg.obstacle_top_m)
+            near = pts[(np.linalg.norm(pts[:, :2] - centre, axis=1) < 3.0) & raised]
             calib = scene.data.calibrations[camera]
             projector = make_camera_projector(
                 scene.data.tree, camera, calib.intrinsics, (calib.width, calib.height),
@@ -267,7 +272,7 @@ def render(scene: Scene, rule: str, row: dict[str, Any], path: str) -> None:
                 ax.fill(ring[:, 0], ring[:, 1], color="0.88" if depth == 0 else "white")
         for _id, polygon in lane_polygons(found["map"]):
             ax.plot(*np.vstack([polygon, polygon[:1]]).T, c="tab:blue", lw=0.6)
-        high = pts[pts[:, 2] > 0.4]
+        high = pts[(found["height"] > 0.4) & (found["height"] <= scene.cfg.obstacle_top_m)]
         ax.scatter(high[:, 0], high[:, 1], s=1, c="k")
         for box in found["boxes"]:
             corners = box_to_corners(box.center, box.size, box.yaw)[:, :2]

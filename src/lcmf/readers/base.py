@@ -158,6 +158,9 @@ class LogMap:
     intersections: list[Polygon] = field(default_factory=list)
     lane_width: float = 3.5
     metadata: dict[str, Any] = field(default_factory=dict)
+    #: Each area is its outer ring followed by the rings of its holes.  Empty when
+    #: the map has no such layer.
+    drivable_areas: list[list[np.ndarray]] = field(default_factory=list)
 
 
 @dataclass
