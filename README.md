@@ -12,40 +12,50 @@ Everything runs on a CPU; the timings below come from an 8-core laptop.
 ### Real driving: nuScenes v1.0-mini
 
 All 10 scenes, 404 key frames, read through the official devkit. **The map-versus-sensor detector
-does not work on real scenes: it flags every single frame.** On synthetic logs the same detector
-scores 0.92 precision.
+is not usable on real scenes yet.** My first rules flagged every frame. The current ones measure
+height from the local road surface, stop at 2.5 m, and count only the mapped drivable area. They
+flag 29% of the frames, and most of those flags are still wrong.
 
-| Rule | Frames flagged | Correct in a manual check | Main reason for the false flags |
-| --- | ---: | ---: | --- |
-| `construction_obstacle` | 87% | 1 of 12 | road that rises away from the car, tree canopy above the lane |
-| `missing_lane` | 100% | 0 of 12 | ordinary trees, kerbs, fences and buildings beside the road |
-| `geometry_mismatch` | 11% | 0 of 12 | the car is off-centre inside a correctly mapped lane |
-| **All** | **100%** | **1 of 36** | |
+| Rule | Frames flagged, first rules | Frames flagged, now | Correct in a manual check, first rules | Correct, now |
+| --- | ---: | ---: | ---: | ---: |
+| `construction_obstacle` | 87% | 22% | 1 of 12 | 5 of 12 |
+| `missing_lane` | 100% | 14% | 0 of 12 | 0 of 12 |
+| `geometry_mismatch` (unchanged) | 11% | 11% | 0 of 12 | 0 of 12 |
+| **All** | **100%** | **29%** | **1 of 36** | **5 of 36** |
 
-- The manual check covers 36 randomly drawn flags, 12 per rule. It was one model-assisted pass over
+- What is still flagged wrongly: tree canopy and bushes at the edge of a lane, building fronts over a
+  mapped driveway, trees and bicycle racks beside a car park, and a car that drives off-centre in a
+  correctly mapped lane.
+- The manual check covers 12 randomly drawn flags per rule. It was one model-assisted pass over
   camera images, a bird's-eye view and point heights, with no second annotator. Every verdict is
-  in [`manual_check.json`](results/nuscenes/manual_check.json).
-- nuScenes labels barriers, cones and debris, which gives an independent check of the obstacle
-  rule. 71 frames have one standing in a mapped lane. The rule fires on 70 of them, but also on
-  282 frames without one: recall 0.99, precision 0.20. Since it fires on 87% of all
-  frames, that recall means little.
-- For 95% of the `missing_lane` flags the strongest evidence stands off the mapped drivable area,
-  so the map is right to show no lane there.
+  in [`manual_check.json`](results/nuscenes/manual_check.json); the first check is in
+  [`first_rules/`](results/nuscenes/first_rules).
+- I changed the rules after looking at these same ten scenes, so expect worse on new ones.
+
+nuScenes labels barriers, cones and debris, which gives an independent check of the obstacle rule.
+71 frames have one standing in a mapped lane:
+
+| Obstacle rule | Precision | Recall |
+| --- | ---: | ---: |
+| First rules | 0.20 (70 of 352) | 0.99 (70 of 71) |
+| Now | 0.53 (47 of 88) | 0.66 (47 of 71) |
+
+The first recall meant little, because the rule fired on 87% of all frames. Of the 24 frames missed
+now, 19 contain only cones or a cart, which are narrower than the 1 m the rule asks for.
 
 ### Synthetic against real
 
 | | Synthetic (24,000 frames) | nuScenes-mini (404 frames) |
 | --- | ---: | ---: |
-| Frames flagged | 23% | 100% |
-| Precision | 0.918 | 0.028 (manual sample) |
-| Recall, obstacle rule | 0.883 | 0.986 (annotated obstacles) |
-| Recall, missing lane | 0.923 | no ground truth |
+| Frames flagged | 22% | 29% |
+| Precision | 0.923 | 0.14 (manual sample) |
+| Recall, obstacle rule | 0.878 | 0.66 (annotated obstacles) |
+| Recall, missing lane | 0.914 | no ground truth |
 | Recall, geometry mismatch | 0.799 | no ground truth |
 
 The generator has a flat road, no trees over the lane and a car that keeps to the lane centre.
-The thresholds were set in that world, and each one breaks on the first thing it leaves out:
-heights are measured from the car instead of the local road, nothing caps the height of an
-obstacle, and roadside objects count as evidence of a missing lane.
+The thresholds were set in that world, and the first rules broke on each thing it leaves out. The
+synthetic maps have no drivable area, so that limit has no effect there.
 
 Projection quality, as the median overlap between an annotated 3D box projected into the image and
 the LiDAR returns that landed on the object:
@@ -64,9 +74,11 @@ Real objects score lower because returns cover only the visible part of a car or
 
 | Precision | Recall | F1 | True positives | False positives | Missed |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0.9182 | 0.8753 | 0.8963 | 4,963 | 442 | 707 |
+| 0.9227 | 0.8700 | 0.8956 | 4,933 | 413 | 737 |
 
-The threshold (0.51) was judged on the same frames it is reported on.
+The threshold (0.51) was judged on the same frames it is reported on. The first rules scored almost
+the same here (precision 0.918, recall 0.875), so this benchmark did not show the difference that the
+real scenes did.
 
 ![Precision-recall curve on synthetic logs](results/pr_curve.png)
 
@@ -77,7 +89,8 @@ The threshold (0.51) was judged on the same frames it is reported on.
 | All segments, process pool | 8 | 24,000 | 1,010 s | 23.8 |
 
 The pool is 3.9× faster than serial on the same segments. 84 MB of Parquet come out of
-7.09 GB of raw logs. The laptop was in light use during the full run.
+7.09 GB of raw logs. The laptop was in light use during the full run. These
+times were measured with the first rules.
 
 C++ projection kernel against NumPy, single thread, identical output:
 
@@ -94,7 +107,7 @@ All tables: [`results/REPORT.md`](results/REPORT.md) (synthetic) and
 
 - **Validated:** reading, projecting, map-joining and writing real nuScenes scenes through the
   devkit, and the detector's behaviour on synthetic logs.
-- **Not validated:** the detector as a tool for real maps (it fails), recall for missing lanes and
+- **Not validated:** the detector as a tool for real maps (5 of 36 checked flags were right), recall for missing lanes and
   geometry errors on real data, the Ray backend, and anything beyond the mini split.
 
 ## Architecture
@@ -206,23 +219,26 @@ Every command that takes a dataset directory recognises a nuScenes folder by its
 
 ## Limitations
 
-- The detector is three hand-set rules. On real scenes it needs heights measured from the local
-  road surface, an upper height limit, and a comparison with the drivable area at the least.
+- The detector is three hand-set rules, and most of its flags on real scenes are wrong.
+- `geometry_mismatch` compares the car with the lane centre. A car that drives off-centre triggers it
+  even when the map is right.
+- The obstacle rule misses anything narrower than 1 m, such as a single cone.
 - The nuScenes release has no per-point times, so motion compensation does nothing there.
 - Real scenes were only run with the three front cameras.
 - Synthetic scenes are planes, cylinders and boxes without texture.
 
 ## What I learned
 
-- **A detector can be tuned to its own simulator.** Mine has 0.92 precision on synthetic logs. On real nuScenes scenes it flags
-  every frame, and 1 of 36 sampled flags was right.
+- **A detector can be tuned to its own simulator.** My first rules had 0.92 precision on synthetic logs. On real nuScenes scenes
+  they flagged every frame, and 1 of 36 sampled flags was right.
 - **Each simplification became a failure.** My synthetic world had a flat road, no trees above the lane and a car that stays
   centred. Each rule broke on one of the things I had left out.
-- **High recall can mean nothing.** The obstacle rule catches 99% of the labelled obstacles, but it also fires on 87% of all
-  frames.
+- **High recall can mean nothing.** The first obstacle rule caught 99% of the labelled obstacles, but it also fired on 87% of all
+  frames. Fixing it cut recall to 66% and raised precision from 0.20 to 0.53.
 - **Code that has never run is not done.** The nuScenes map reader called a devkit function that doesn't exist.
-- **Heights need a local reference.** Measuring them from the car turns a rising road into an obstacle. I would measure from the
-  road surface and limit the height next.
+- **Heights need a local reference.** Measuring them from the car turned a rising road into an obstacle, so I now measure from the
+  road surface. My first version of that failed too: a dozen reflections from below the road pulled the estimate down and made
+  flat road look raised.
 
 ## Licence
 

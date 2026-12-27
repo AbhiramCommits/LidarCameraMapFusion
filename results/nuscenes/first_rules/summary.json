@@ -1,0 +1,152 @@
+{
+  "frames": 404,
+  "scenes": 10,
+  "flagged_frames": {
+    "hits": 404,
+    "of": 404,
+    "share": 1.0
+  },
+  "rules": {
+    "construction_obstacle": {
+      "fired": {
+        "hits": 352,
+        "of": 404,
+        "share": 0.871
+      },
+      "strongest_cluster_on_drivable_area": {
+        "hits": 341,
+        "of": 352,
+        "share": 0.969
+      },
+      "height_evidence": {
+        "overhead": 209,
+        "flat surface": 72,
+        "other": 71
+      },
+      "nearest_annotation": {
+        "none": 307,
+        "vehicle.car": 15,
+        "movable_object.barrier": 7,
+        "movable_object.trafficcone": 7,
+        "vehicle.construction": 7,
+        "human.pedestrian.adult": 5,
+        "vehicle.bicycle": 2,
+        "vehicle.bus.rigid": 2
+      }
+    },
+    "missing_lane": {
+      "fired": {
+        "hits": 404,
+        "of": 404,
+        "share": 1.0
+      },
+      "strongest_cluster_on_drivable_area": {
+        "hits": 22,
+        "of": 404,
+        "share": 0.054
+      },
+      "height_evidence": {
+        "other": 243,
+        "overhead": 155,
+        "flat surface": 6
+      },
+      "nearest_annotation": {
+        "none": 357,
+        "human.pedestrian.adult": 24,
+        "vehicle.car": 9,
+        "movable_object.barrier": 5,
+        "static_object.bicycle_rack": 4,
+        "movable_object.trafficcone": 3,
+        "vehicle.motorcycle": 2
+      }
+    },
+    "geometry_mismatch": {
+      "fired": {
+        "hits": 45,
+        "of": 404,
+        "share": 0.111
+      }
+    }
+  },
+  "occupancy_vs_annotated_obstacles": {
+    "frames_with_obstacle": {
+      "hits": 71,
+      "of": 404,
+      "share": 0.176
+    },
+    "precision": {
+      "hits": 70,
+      "of": 352,
+      "share": 0.199
+    },
+    "recall": {
+      "hits": 70,
+      "of": 71,
+      "share": 0.986
+    }
+  },
+  "geometry_mismatch_while_in_mapped_lane": {
+    "hits": 44,
+    "of": 45,
+    "share": 0.978
+  },
+  "projection_iou": {
+    "CAM_FRONT": {
+      "objects": 3530,
+      "median_iou": 0.09,
+      "objects_with_10_points": 1234,
+      "median_iou_with_10_points": 0.435
+    },
+    "CAM_FRONT_LEFT": {
+      "objects": 1476,
+      "median_iou": 0.227,
+      "objects_with_10_points": 745,
+      "median_iou_with_10_points": 0.431
+    },
+    "CAM_FRONT_RIGHT": {
+      "objects": 3160,
+      "median_iou": 0.153,
+      "objects_with_10_points": 1335,
+      "median_iou_with_10_points": 0.456
+    }
+  },
+  "manual_check": {
+    "construction_obstacle": {
+      "precision": {
+        "hits": 1,
+        "of": 12,
+        "share": 0.083
+      },
+      "causes": {
+        "road surface that rises away from the car": 6,
+        "tree canopy or structure overhead": 5,
+        "construction fence in a mapped lane": 1
+      }
+    },
+    "missing_lane": {
+      "precision": {
+        "hits": 0,
+        "of": 12,
+        "share": 0.0
+      },
+      "causes": {
+        "ordinary roadside object, map is right": 12
+      }
+    },
+    "geometry_mismatch": {
+      "precision": {
+        "hits": 0,
+        "of": 12,
+        "share": 0.0
+      },
+      "causes": {
+        "car off-centre inside a correctly mapped lane": 12
+      }
+    },
+    "all": {
+      "hits": 1,
+      "of": 36,
+      "share": 0.028
+    }
+  }
+}

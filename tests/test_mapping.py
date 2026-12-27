@@ -12,6 +12,8 @@ from lcmf.mapping import (
     crop_map_to_radius,
     detect_map_discrepancies,
     frame_map_context,
+    height_above_road,
+    in_drivable_area,
     lane_polygons,
     nearest_lane,
     point_to_polyline,
@@ -214,7 +216,7 @@ def _ground_and_obstacle_points(
 ) -> np.ndarray:
     rng = np.random.default_rng(seed)
     ground = np.stack(
-        [rng.uniform(-40, 40, n_ground), rng.uniform(-15, 15, n_ground), np.full(n_ground, -1.7)],
+        [rng.uniform(-40, 40, n_ground), rng.uniform(-15, 15, n_ground), np.zeros(n_ground)],
         axis=1,
     )
     jitter = rng.normal(0.0, 0.25, size=(n_obstacle, 3))
@@ -272,13 +274,96 @@ def test_detect_flags_missing_lane_when_structure_appears_in_the_corridor():
         axis=1,
     )
     ground = np.stack(
-        [rng.uniform(-40, 40, 2000), rng.uniform(-15, 15, 2000), np.full(2000, -1.7)], axis=1
+        [rng.uniform(-40, 40, 2000), rng.uniform(-15, 15, 2000), np.zeros(2000)], axis=1
     )
     pts = np.vstack([ground, barrier])
     cfg = FusionConfig()
     records = detect_map_discrepancies(pts, m, cfg)
     types = {r["type"] for r in records if r["score"] > cfg.discrepancy_threshold}
     assert "missing_lane" in types
+
+
+def _road(rise: float = 0.0, seed: int = 0, n: int = 20000) -> np.ndarray:
+    """A road in the ego frame that climbs by ``rise`` metres per metre driven."""
+    rng = np.random.default_rng(seed)
+    xy = np.stack([rng.uniform(-40, 40, n), rng.uniform(-15, 15, n)], axis=1)
+    return np.column_stack([xy, rise * np.abs(xy[:, 0])])
+
+
+def _block(low, high, n: int = 300) -> np.ndarray:
+    return np.random.default_rng(5).uniform(low, high, size=(n, 3))
+
+
+def _types(pts: np.ndarray, m: MapArrays) -> set[str]:
+    cfg = FusionConfig()
+    records = detect_map_discrepancies(pts, m, cfg)
+    return {r["type"] for r in records if r["score"] > cfg.discrepancy_threshold}
+
+
+def test_height_follows_a_climbing_road():
+    pts = _road(rise=0.08)
+    assert pts[:, 2].max() > 3.0
+    assert height_above_road(pts).max() < 0.4
+
+
+def test_height_of_an_obstacle_that_hides_the_road_below_it():
+    road = _road()
+    hidden = (np.abs(road[:, 0] - 12.0) < 1.5) & (np.abs(road[:, 1]) < 1.5)
+    block = _block([11.0, -1.0, 0.5], [13.0, 1.0, 1.5])
+    height = height_above_road(np.vstack([road[~hidden], block]))
+    assert height[-len(block) :].max() > 1.0
+
+
+def test_reflections_below_the_road_do_not_lift_it():
+    ghosts = _block([10.2, 0.2, -3.4], [11.8, 1.8, -2.8], n=30)
+    road = _road()
+    height = height_above_road(np.vstack([road, ghosts]))
+    assert height[: len(road)].max() < 0.1
+
+
+def test_a_climbing_road_is_not_an_obstacle():
+    assert _types(_road(rise=0.08), straight_lane_map()) == set()
+
+
+def test_tree_canopy_over_a_lane_is_not_an_obstacle():
+    canopy = _block([8.0, -2.0, 3.0], [16.0, 2.0, 6.0])
+    assert _types(np.vstack([_road(), canopy]), straight_lane_map()) == set()
+
+
+def test_an_obstacle_on_a_climbing_road_is_found():
+    block = _block([18.0, -1.0, 0.0], [20.0, 1.0, 1.2]) + [0.0, 0.0, 0.08 * 19.0]
+    assert _types(np.vstack([_road(rise=0.08), block]), straight_lane_map()) == {
+        "construction_obstacle"
+    }
+
+
+def test_a_railing_beside_the_drivable_area_is_not_an_obstacle():
+    railing = _block([5.0, 1.4, 0.2], [15.0, 1.6, 1.2])
+    pts = np.vstack([_road(), railing])
+    ring = np.array([[-60.0, -4.0, 0.0], [60.0, -4.0, 0.0], [60.0, 1.0, 0.0], [-60.0, 1.0, 0.0]])
+    assert _types(pts, straight_lane_map()) == {"construction_obstacle"}
+    assert _types(pts, straight_lane_map().copy_with(drivable_areas=[[ring]])) == set()
+
+
+def test_missing_lane_needs_structure_inside_the_drivable_area():
+    wall = _block([5.0, 3.9, 0.2], [15.0, 4.1, 1.5])
+    pts = np.vstack([_road(), wall])
+
+    def road_map(half_width: float) -> MapArrays:
+        x, y = 60.0, half_width
+        ring = np.array([[-x, -y, 0.0], [x, -y, 0.0], [x, y, 0.0], [-x, y, 0.0]])
+        return straight_lane_map().copy_with(drivable_areas=[[ring]])
+
+    assert _types(pts, road_map(8.0)) == {"missing_lane"}
+    assert _types(pts, road_map(3.0)) == set(), "beside the road"
+    assert _types(pts, road_map(4.2)) == set(), "on the edge of the road"
+
+
+def test_in_drivable_area_leaves_out_holes():
+    ring = np.array([[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]])
+    hole = ring * 0.2 + 4.0
+    inside = in_drivable_area(np.array([[2.0, 2.0], [5.0, 5.0], [12.0, 5.0]]), [[ring, hole]])
+    assert inside.tolist() == [True, False, False]
 
 
 def test_detect_flags_geometry_mismatch_after_k_consecutive_frames():

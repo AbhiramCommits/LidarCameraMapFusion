@@ -228,6 +228,7 @@ class NuScenesLogReader:
             intersections=polygons("road_segment", lambda rec: rec["is_intersection"]),
             lane_width=DEFAULT_LANE_WIDTH_M,
             metadata={"location": nusc_map.map_name},
+            drivable_areas=self.drivable_area(segment_id),
         )
 
     def drivable_area(self, segment_id: str) -> list[list[np.ndarray]]:
