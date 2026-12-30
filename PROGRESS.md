@@ -10,15 +10,14 @@
   scrambled points when the outline had three coordinates; the exact lane-distance step had no effect;
   barriers and cones were ignored as if they were moving objects. The synthetic scores are unchanged to
   the last digit, and the batch build is 2.2x faster on the same 1,200 segments.
-- **Detector on real scenes.** It flags 404 of 404 frames. 1 of 36 randomly sampled flags is right. This
-  was one model-assisted pass over the images without a second annotator.
+- **Detector on real scenes, first rules.** They flagged 404 of 404 frames, and 1 of 36 randomly sampled
+  flags was right. This was one model-assisted pass over the images without a second annotator.
+- **Redesigned rules.** Height is now measured from the local road surface and stops at 2.5 m, and only the
+  mapped drivable area counts. They flag 29% of the frames, and 5 of 36 sampled flags are right, so the
+  detector is still not usable on real roads. Results: [`results/nuscenes/`](results/nuscenes) and the
+  [README](README.md#real-driving-nuscenes-v10-mini); the first run is in
+  [`first_rules/`](results/nuscenes/first_rules).
 - **Synthetic against real** comparison and **README**, both from the committed result files.
-
-## Open, needs a decision
-
-- The rules need a redesign before they can work on real roads: height above the local road surface with
-  an upper limit, and evidence for a missing lane limited to the drivable area. That changes the
-  algorithm, so it was not done here.
 
 ## Notes
 
